@@ -6,11 +6,15 @@ Ride a Yulu around Indiranagar, Bengaluru, in your browser. The streets, buildin
 
 ## Play
 
+**[Play it in your browser](https://rishabhjaiz.github.io/indiranagar-on-a-yulu/)**
+
+To run your own copy:
+
 ```sh
 python3 serve.py
 ```
 
-Then open http://localhost:8347. There is nothing to install or build. You need a browser with WebGL 2, and an internet connection for three.js and the fonts.
+Then open http://localhost:8347. There is nothing to install or build. Either way you need a browser with WebGL 2, and an internet connection for three.js and the fonts.
 
 | Key | What it does |
 |---|---|
