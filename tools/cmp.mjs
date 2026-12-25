@@ -1,0 +1,3 @@
+// two pictures side by side, enlarged without smoothing: node tools/cmp.mjs out.jpg zoom a.png b.png x,y,w,h [x,y,w,h ...]
+import sharp from 'sharp';const [o,z,a,b,...R]=process.argv.slice(2);const C=[];let y=0,W=0;for(const r of R){const [l,t,w,h]=r.split(',').map(Number);for(const [i,f] of [a,b].entries())C.push({input:await sharp(f).extract({left:l,top:t,width:w,height:h}).resize({width:w*z,kernel:'nearest'}).png().toBuffer(),left:i*(w*z+6),top:y});y+=h*z+6;W=Math.max(W,2*w*z+6)}
+await sharp({create:{width:W,height:y,channels:3,background:'#f0f'}}).composite(C).jpeg({quality:93}).toFile(o);

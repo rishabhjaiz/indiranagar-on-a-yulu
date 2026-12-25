@@ -1,0 +1,22 @@
+// Finds the way along the streets and tells you where to turn.
+import {H} from './map.js';
+const PI = Math.PI;
+export class Guide {
+  constructor(S) {
+    this.S = S; const on = this.on = S.ways.map(() => []); S.nodes.forEach((n, i) => { for (const a of n.arms) { const s = S.ways[a.w].s[a.i]; if (!on[a.w].some(q => q.n === i && Math.abs(q.s - s) < .5)) on[a.w].push({n:i, s}); } });
+    const adj = this.adj = S.nodes.map(() => []); on.forEach((l, id) => { const w = S.ways[id]; l.sort((a, b) => a.s - b.s); for (let k = 0; k + 1 < l.length; k++) { const a = l[k], b = l[k + 1], c = (b.s - a.s) * [1, 1, 1.05, 1.22][w.c]; adj[a.n].push({n:b.n, w:id, a:a.s, b:b.s, c}); adj[b.n].push({n:a.n, w:id, a:b.s, b:a.s, c:c * (w.o ? 4 : 1)}); } }); this.path = null; }
+  /** the way from x,z to tx,tz as points with the distance gone and the turns to take */
+  find(x, z, tx, tz) {
+    const S = this.S, A = S.nearest(x, z, 90), B = S.nearest(tx, tz, 90); this.path = null; if (!A || !B) return null; const n = S.nodes.length, d = new Float64Array(n).fill(1e12), from = new Array(n).fill(null), Q = [], goal = new Map(); let best = 1e12, last = null;
+    const push = (i, c, f) => { if (c < d[i]) { d[i] = c; from[i] = f; Q.push([c, i]); } }, wa = S.ways[A.way], wb = S.ways[B.way]; for (const q of this.on[B.way]) { const L = Math.abs(B.s - q.s) * (wb.o && q.s > B.s ? 4 : 1); if (!goal.has(q.n) || goal.get(q.n)[0] > L) goal.set(q.n, [L, q.s]); }
+    if (A.way === B.way && !(wa.o && B.s < A.s)) { best = Math.abs(B.s - A.s); last = {way:A.way, a:A.s, b:B.s}; } { const l = this.on[A.way]; let lo = null, hi = null; for (const q of l) { if (q.s <= A.s) lo = q; else if (!hi) hi = q; } if (hi) push(hi.n, hi.s - A.s, {w:A.way, a:A.s, b:hi.s, p:-1}); if (lo) push(lo.n, (A.s - lo.s) * (wa.o ? 4 : 1), {w:A.way, a:A.s, b:lo.s, p:-1}); }
+    while (Q.length) { let k = 0; for (let i = 1; i < Q.length; i++) if (Q[i][0] < Q[k][0]) k = i; const [c, i] = Q[k]; Q[k] = Q.at(-1); Q.pop(); if (c > d[i] || c > best) continue; const g = goal.get(i); if (g && c + g[0] < best) { best = c + g[0]; last = {way:B.way, a:g[1], b:B.s, p:i}; } for (const e of this.adj[i]) push(e.n, c + e.c, {w:e.w, a:e.a, b:e.b, p:i}); } if (!last) return null;
+    const legs = [last]; let p = last.p; while (p !== undefined && p >= 0) { const f = from[p]; legs.push({way:f.w, a:f.a, b:f.b}); p = f.p; } legs.reverse(); const P = [], o = {}, add = (x, z, way) => { const q = P.at(-1); if (q && H(q[0] - x, q[1] - z) < .4) { q[3] = way; return; } P.push([x, z, q ? q[2] + H(q[0] - x, q[1] - z) : 0, way]); };
+    for (const l of legs) { const w = S.ways[l.way], up = l.b >= l.a, m = []; for (let i = 0; i < w.count; i++) if (w.s[i] > Math.min(l.a, l.b) + .2 && w.s[i] < Math.max(l.a, l.b) - .2) m.push(w.s[i]); if (!up) m.reverse(); for (const s of [l.a, ...m, l.b]) { S.on(w, s, 0, o); add(o.x, o.z, l.way); } }
+    // bends big enough to be called a turn, measured over some metres either side
+    const len = P.at(-1)[2], at = s => { let i = 1; while (i < P.length - 1 && P[i][2] < s) i++; const a = P[i - 1], b = P[i], f = Math.max(0, Math.min(1, (s - a[2]) / (b[2] - a[2] || 1))); return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]; }, turns = []; for (let i = 1; i + 1 < P.length; i++) { const s = P[i][2], g = Math.min(16, s, len - s); if (g < 3) continue; const a = at(s - g), b = at(s + g), h0 = Math.atan2(P[i][0] - a[0], P[i][1] - a[1]), h1 = Math.atan2(b[0] - P[i][0], b[1] - P[i][1]); let t = h1 - h0; t = Math.atan2(Math.sin(t), Math.cos(t)); if (Math.abs(t) < .62) continue; const w = this.S.ways[P[i][3]], T = {s, t, n:w.n}; const q = turns.at(-1); if (q && s - q.s < 14) { if (Math.abs(t) > Math.abs(q.t)) turns[turns.length - 1] = T; } else turns.push(T); }
+    return this.path = {P, len, turns, at, k:0, tx, tz}; }
+  /** where you are on it: {left: metres to go, turn: {in, t, n} or null, off: metres away from it} */
+  follow(x, z) { const p = this.path; if (!p) return null; let m = 1e9, s = 0, k = p.k; for (let i = Math.max(1, p.k - 6); i < Math.min(p.P.length, p.k + 26); i++) { const a = p.P[i - 1], b = p.P[i], dx = b[0] - a[0], dz = b[1] - a[1], l = b[2] - a[2] || 1, t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / (l * l))), d = H(x - a[0] - dx * t, z - a[1] - dz * t); if (d < m) { m = d; s = a[2] + t * l; k = i; } } p.k = k; p.s = s; const T = p.turns.find(q => q.s > s - 2); return {left:p.len - s, off:m, turn:T ? {in:Math.max(0, T.s - s), t:T.t, n:T.n} : null}; }
+  clear() { this.path = null; }
+}

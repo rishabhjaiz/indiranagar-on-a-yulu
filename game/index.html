@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Ride around Indiranagar</title>
+<meta name="claude:search" content="A ride around Indiranagar in Bengaluru on a Yulu electric bike, in 3D in the browser. The real streets, laid out from OpenStreetMap, are lined with the neighbourhood's well-known restaurants, cafés, pubs, temples and metro line. Autorickshaws try to knock you off, so you dodge them, and their drivers swear at you in Kannada. BMTC buses go past, and founders talk startups outside a made-up venture capital office. Pick a starting point, follow directions to a place, or just wander. A sunlit, lifelike city riding game with sound.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b5a3b'/%3E%3Crect x='3' y='3' width='26' height='26' rx='3.5' fill='none' stroke='%23fff' stroke-width='1.6'/%3E%3Cpath d='M16 7 23 24 16 20 9 24z' fill='%23ffd21f'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Tamma+2:wght@500;600;700;800&family=Barlow:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js"}}</script></head>
+<body><canvas id="gl" aria-label="Street view of Indiranagar"></canvas>
+
+<section id="load" class="scr"><div class="board"><p lang="kn">ಇಂದಿರಾನಗರ</p><h1>Indiranagar</h1></div><div class="kerb"><i id="bar"></i></div><p id="msg" role="status">Laying out the streets</p></section>
+
+<section id="start" class="scr" hidden><div class="in"><div class="board"><p lang="kn">ಇಂದಿರಾನಗರ</p><h1>Indiranagar</h1></div>
+<p class="lead">Ride a Yulu around its real streets, past Toit, MTR, Corner House and <span id="cnt">68</span> more places to eat. The autos will try to hit you, so keep dodging.</p>
+<h2 id="lf">Start near</h2><div id="from" class="seg" role="group" aria-labelledby="lf"></div>
+<button id="go" class="cta">Ride</button><p class="row"><button id="sp" class="txt">Every place on the map</button><button id="sc" class="txt">Credits</button></p></div>
+<p class="osm">Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a></p></section>
+
+<section id="hud" class="scr" hidden><div id="pole"><div id="street" class="board"><p lang="kn"></p><b></b></div><div id="card" hidden><b></b><span></span></div></div>
+<div id="route" hidden><svg viewBox="0 0 48 48" aria-hidden="true"><path id="ra" d=""/></svg><p><b id="rt"></b><span id="rs"></span></p><button id="rx" class="txt">Stop</button></div>
+<nav><button id="bp">Places</button><button id="bv">View</button><button id="bs" aria-pressed="false">Mute</button><button id="bm">Menu</button></nav>
+<div id="mini"><div id="slot"></div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 19 20 12 16 5 20z"/></svg></div>
+<p id="spd"><b>0</b><span>km/h</span></p><p id="dod" hidden><span>Autos dodged</span><b>0</b></p><p id="warn" role="status"></p><p id="cap"><b lang="kn"></b><span></span></p>
+<p id="keys"><span><kbd>W</kbd> ride</span><span><kbd>S</kbd> brake</span><span><kbd>A</kbd><kbd>D</kbd> steer</span><span><kbd>Shift</kbd> faster</span><span><kbd>C</kbd> view</span><span><kbd>P</kbd> places</span><span><kbd>H</kbd> hide all this</span></p>
+<div id="pad"><i></i></div><div id="tch"><button data-t="brake">Brake</button><button data-t="go">Ride</button></div></section>
+
+<section id="places" class="scr" hidden><div class="list"><header><h2>Places</h2><p id="seen"></p><button id="px">Close</button></header><input id="q" type="search" placeholder="Search by name or food" aria-label="Search by name or food" autocomplete="off"><div id="rows"></div>
+<div id="sel" hidden><p><b></b><span></span></p><button id="gd" class="cta">Guide me there</button><button id="st">Start here</button></div></div><div id="big" aria-label="Map of Indiranagar"></div></section>
+
+<section id="menu" class="scr sheet" hidden><div><h2>Paused</h2><button id="mr" class="cta">Keep riding</button><h3 id="lm">Rider</h3><div id="who2" class="seg" role="group" aria-labelledby="lm"></div>
+<label for="vol">Sound<input id="vol" type="range" min="0" max="1" step=".05"></label><label for="gr">Autos<select id="gr"><option value="1">Go for you</option><option value="0">Leave you alone</option></select></label><label for="gq">Picture<select id="gq"><option value="auto">Keeps up by itself</option><option value="1">Sharpest</option><option value=".7">Lighter</option><option value=".5">Lightest</option></select></label>
+<dl><dt>W or up</dt><dd>Ride</dd><dt>S or down</dt><dd>Brake, then back up</dd><dt>A and D</dt><dd>Steer</dd><dt>Shift</dt><dd>Full speed, 60 km/h</dd><dt>C</dt><dd>Change the view</dd><dt>P</dt><dd>Places and map</dd><dt>B</dt><dd>Horn</dd><dt>R</dt><dd>Back on the road</dd><dt>H</dt><dd>Hide everything on screen</dd><dt>Mouse</dt><dd>Drag to look, scroll to zoom</dd></dl><p class="row"><button id="mb" class="txt">Back to the start</button><button id="mc" class="txt">Credits</button></p></div></section>
+
+<section id="credits" class="scr" hidden><header><h2>Credits</h2><button id="cx">Close</button></header><div id="crl"></div></section>
+<div id="fade"></div><p id="say" role="status"></p>
+<script type="module" src="js/main.js" onerror="document.getElementById('msg').textContent='The game could not load. Check your connection, then reload the page.'"></script></body></html>

@@ -1,0 +1,13 @@
+/* the game's own signs and numbers, bigger, because most people will see the video on a phone */
+#hud nav,#keys,#route,#pad,#tch,.osm{display:none!important}#hud{--g:58px}#hud>*{visibility:hidden}
+body[data-hud~=cap] #cap,body[data-hud~=spd] #spd,body[data-hud~=pole] #pole,body[data-hud~=mini] #mini,body[data-hud~=warn] #warn,body[data-hud~=dod] #dod{visibility:visible}body:not([data-hud~=say]) #say{visibility:hidden}body:not([data-hud~=street]) #street{display:none}
+#cap{font-size:46px;max-width:1560px;padding:20px 38px 17px;border-radius:14px;bottom:62px;background:rgba(5,20,14,.86)}#cap b{font-size:66px;padding-top:8px}#cap.on{transition:none}
+#warn{font-size:52px;padding:22px 38px 12px;border-radius:14px;bottom:auto;top:90px}
+#spd{bottom:70px;gap:14px}#spd b{font-size:176px}#spd span{font-size:40px}#dod{font-size:44px;gap:16px;bottom:246px}#dod b{font-size:78px}
+#pole{max-width:none;gap:18px}#street{padding:22px 34px 10px;border-radius:14px}#street::after{inset:7px;border-width:3px;border-radius:9px}#street p{font-size:36px}#street b{font-size:50px}
+#card{padding:26px 36px 20px;border-radius:14px;box-shadow:0 8px 36px rgba(0,0,0,.35)}#card b{font-size:64px}#card span{font-size:36px;font-weight:500}#mini{width:330px;border-width:7px}
+#say{font-size:128px;width:1800px;top:41%}
+body[data-hud~=top] #cap{bottom:auto;top:64px}body[data-hud~=top] #warn{top:auto;bottom:86px}#pole{left:58px;top:58px}
+body[data-hud~=br] #pole{left:auto;right:64px;top:auto;bottom:64px;align-items:flex-end}body[data-hud~=bl] #pole{top:auto;bottom:64px;left:64px}
+/* the walkthrough: the road's own name board at the top left, the card of the place at the bottom */
+body[data-hud~=sign] #pole{transform:none!important}body[data-hud~=sign] #street{display:block!important;visibility:visible;position:fixed;left:58px;top:54px;right:auto;bottom:auto}

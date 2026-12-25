@@ -1,0 +1,17 @@
+node_modules/
+.DS_Store
+.claude/
+.env*
+
+# raw downloads and recorded pictures, several GB
+/research/
+/polyhaven/
+
+# older versions
+/backup/
+
+# recorded lines, only for playing on this computer
+/game/assets/voice.json
+
+# videos: over GitHub's limit of 100 MB per file
+*.mp4

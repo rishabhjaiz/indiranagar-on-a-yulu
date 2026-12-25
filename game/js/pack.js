@@ -1,0 +1,18 @@
+// Reads the game's packed 3D models: whole numbers, zipped, with their pictures alongside.
+import * as THREE from 'three';
+export const b64 = s => { const t = atob(s), a = new Uint8Array(t.length); for (let i = 0; i < t.length; i++) a[i] = t.charCodeAt(i); return a; };
+export const unzip = async a => new Uint8Array(await new Response(new Blob([a]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+const un16 = (b, at, len, st) => { const n = len >> 1, o = new Uint16Array(n), last = [0, 0, 0, 0]; for (let i = 0, s = 0; i < n; i++) { const z = b[at + i] | b[at + n + i] << 8; o[i] = last[s] = last[s] + ((z >> 1) ^ -(z & 1)) & 65535; if (++s === st) s = 0; } return o; };
+const un8 = (b, at, n, st) => { const o = new Uint8Array(n * st); for (let j = 0; j < st; j++) for (let i = 0, l = 0, k = at + j * n; i < n; i++) { l = l + b[k + i] & 255; o[i * st + j] = l; } return o; };
+export function mesh(b, h) {
+  const g = new THREE.BufferGeometry(), n = h.n, B = h.at, p = un16(b, B + h.p[0], h.p[1], 3), P = new Float32Array(n * 3); for (let i = 0; i < n * 3; i++) P[i] = h.lo[i % 3] + p[i] / 65535 * h.sz[i % 3]; g.setAttribute('position', new THREE.BufferAttribute(P, 3));
+  const N = new Int8Array(n * 4), q = B + h.q[0]; for (let i = 0; i < n; i++) { let x = b[q + i] / 127.5 - 1, y = b[q + n + i] / 127.5 - 1, z = 1 - Math.abs(x) - Math.abs(y); if (z < 0) { const a = (1 - Math.abs(y)) * (x >= 0 ? 1 : -1); y = (1 - Math.abs(x)) * (y >= 0 ? 1 : -1); x = a; } const l = 127 / Math.hypot(x, y, z); N[i * 4] = x * l; N[i * 4 + 1] = y * l; N[i * 4 + 2] = z * l; } g.setAttribute('normal', new THREE.BufferAttribute(N, 4, true));
+  if (h.u) { const u = un16(b, B + h.u[0], h.u[1], 2), U = new Float32Array(n * 2); for (let i = 0; i < n * 2; i++) U[i] = h.ul[i & 1] + u[i] / 65535 * h.us[i & 1]; g.setAttribute('uv', new THREE.BufferAttribute(U, 2)); }
+  for (const [k, name] of [['c', 'aC'], ['m', 'aM'], ['w', 'skinWeight']]) if (h[k]) g.setAttribute(name, new THREE.BufferAttribute(un8(b, B + h[k][0], n, 4), 4, true)); if (h.j) g.setAttribute('skinIndex', new THREE.BufferAttribute(un8(b, B + h.j[0], n, 4), 4));
+  const m = h.t * 3, I = h.w32 ? new Uint32Array(m) : new Uint16Array(m), o = B + h.i[0]; let last = 0; for (let i = 0; i < m; i++) { let z = b[o + i] | b[o + m + i] << 8; if (h.w32) z = (z | b[o + 2 * m + i] << 16 | b[o + 3 * m + i] << 24) >>> 0; last += (z >>> 1) ^ -(z & 1); if (!h.w32) last &= 65535; I[i] = last; } g.setIndex(new THREE.BufferAttribute(I, 1)); return g;
+}
+export async function picture(bytes, srgb, o = {}) { const im = await createImageBitmap(new Blob([bytes], {type:'image/webp'}), {premultiplyAlpha:'none', colorSpaceConversion:'none'}), t = new THREE.Texture(im); t.flipY = false; t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.wrapS = t.wrapT = o.clamp ? THREE.ClampToEdgeWrapping : THREE.RepeatWrapping; t.anisotropy = o.aniso ?? 8; t.needsUpdate = true; return t; }
+const got = {}; export const base = {url:'assets/m/'};
+/** One model file: {geo: {part: geometry}, tex: {c, n, o}, info} */
+export function pack(name) { return got[name] ||= (async () => { const r = await fetch(`${base.url}${name}.json`); if (!r.ok) throw new Error(`${name}: ${r.status}`); const j = await r.json(), b = await unzip(b64(j.bin)), geo = {}, tex = {}; for (const h of j.parts) geo[h.k] = mesh(b, h); await Promise.all(Object.entries(j.pic || {}).map(async ([k, s]) => { tex[k] = await picture(b64(s), k[0] === 'c'); })); j.bin = j.pic = null; return pack.got[name] = {name, geo, tex, info:j}; })(); }
+pack.got = {}; // finished packs by name

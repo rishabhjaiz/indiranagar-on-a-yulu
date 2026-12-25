@@ -1,0 +1,39 @@
+// Every tree of the neighbourhood, and the bougainvillea, bushes and grass along the walls.
+import * as THREE from 'three';
+import {pack, b64} from './pack.js';
+import {KIND, TILE, L, loadLeaves, loadFar, leafMat, leafDepth, farMat, farDepth} from './leafmat.js';
+import {H} from './map.js';
+import {shade} from './sun.js';
+const P = {}; let small; const TYPE = ['banyan', 'bloom', 'ficus', 'mango', 'palmA', 'palmB', 'rain'];
+const SIZE = {rain:[25.16, 16.69], ficus:[13.16, 11.56], banyan:[19.53, 18.27], palmA:[8.64, 14.53], palmB:[13, 8.05]}, SM = ['bush', 'hedge', 'creeper', 'grass'], POOL = 1700;
+const BOUG = [[.50, .03, .24], [.60, .05, .13], [.42, .03, .33], [.62, .13, .33]];
+export const TREE_STEPS = KIND.length + 3;
+export async function loadTrees(step) { const s = p => p.then(v => { step?.(); return v; }); await Promise.all([s(loadLeaves()), s(loadFar()), s(pack('t_small')).then(p => small = p), ...KIND.map(k => s(pack('t_' + k)).then(p => P[k] = p))]); }
+class Heap extends THREE.BatchedMesh { onBeforeRender() {} show(n) { this._multiDrawCount = n; this.visible = n > 0; this._indirectTexture.needsUpdate = true; } }
+export class Trees {
+  constructor(scene, S, D) {
+    const B = new Int16Array(b64(D.trees).buffer), n = this.n = B.length / 5, F = () => new Float32Array(n); Object.assign(this, {x:F(), z:F(), s:F(), r:F(), k:new Uint8Array(n)}); this.scene = scene; L.uSz.value = Array.from({length:7}, (_, t) => new THREE.Vector2(...SIZE[KIND[Math.max(0, TILE.indexOf(t))]])); this.grid = new Map();
+    const low = KIND.map(k => { const g = P[k].geo[1], p = g.attributes.position, m = g.attributes.aM, v = []; for (let i = 0; i < p.count; i++) if (m.getW(i) > .3 && H(p.getX(i), p.getZ(i)) > 1) v.push(p.getY(i)); v.sort((a, b) => a - b); return v[Math.floor(v.length * .015)] || 2; }); this.low = low;
+    const N = n + POOL, M = new Float32Array(N * 16), C = new Float32Array(N * 4), I = new Float32Array(n * 4), J = new Float32Array(n * 4), o = {};
+    for (let i = 0; i < n; i++) { const b = i * 5, k = KIND.indexOf(TYPE[B[b]]), x = B[b + 1] / 10, z = B[b + 2] / 10, s = B[b + 3] / 1000, sd = B[b + 4] & 32767, a = sd * .37 % 6.283, u = sd * 7919 % 1000 / 1000, v = sd * 104729 % 997 / 997, q = .78 + u * .42, c = [q * (.90 + v * .22), q, q * (1.02 - v * .28)];
+      S.at(x, z, o); const y = o.k > 0 ? .12 : -.03, R = SIZE[KIND[k]][0] * s / 2, lw = low[k] * s, lift = o.k < R * .85 + .5 ? Math.max(0, Math.min(3.4, 4.3 - lw)) : 0; this.x[i] = x; this.z[i] = z; this.s[i] = s; this.k[i] = k; this.r[i] = R; this.mat(M, i, x, y, z, s, a); C.set([...c, Math.max(4, Math.round(Math.min(lw, 4) * 20)) * 8 + lift], i * 4); I.set([x, lift, z, s], i * 4); J.set([...c, TILE[k] + v * .98], i * 4); const g = Math.floor(x / 32) * 4096 + Math.floor(z / 32); (this.grid.get(g) || this.grid.set(g, []).get(g)).push(i); }
+    const parts = []; for (const k of KIND) parts.push(P[k].geo[0], P[k].geo[1]); for (const k of SM) parts.push(small.geo[k]); const heap = (list, mat) => { const m = new Heap(N, list.reduce((s, g) => s + g.attributes.position.count, 0), list.reduce((s, g) => s + g.index.count, 0), mat); m.perObjectFrustumCulled = m.sortObjects = m.frustumCulled = m.matrixAutoUpdate = false; m.g = list.map(g => { const r = m._geometryInfo[m.addGeometry(g)]; return [r.start, r.count]; }); m.by = m.geometry.index.array.BYTES_PER_ELEMENT; m.visible = false; scene.add(m); return m; };
+    const m = this.m = heap(parts, leafMat()); m._matricesTexture.image.data.set(M); m._initColorsTexture(); m._colorsTexture.image.data.set(C); m._matricesTexture.needsUpdate = m._colorsTexture.needsUpdate = true; m.renderOrder = 3; const d = this.d = shade(heap(KIND.map(k => P[k].geo[1]), leafDepth()), 0); d._matricesTexture = m._matricesTexture; d._colorsTexture = m._colorsTexture;
+    const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-.5, 0, 0, .5, 0, 0, -.5, 1, 0, .5, 1, 0], 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute([0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1], 3)); g.setIndex([0, 1, 2, 1, 3, 2]); g.setAttribute('aI', new THREE.InstancedBufferAttribute(I, 4)); g.setAttribute('aJ', new THREE.InstancedBufferAttribute(J, 4)); g.instanceCount = n;
+    this.far = new THREE.Mesh(g, farMat()); this.far.renderOrder = 7.5; const fd = shade(new THREE.Mesh(g, farDepth()), 1); for (const o of [this.far, fd]) { o.frustumCulled = o.matrixAutoUpdate = false; scene.add(o); }
+    this.free = Array.from({length:POOL}, (_, i) => n + POOL - 1 - i); this.small = new Map(); this.near = 15; this.last = 0; this.reach = 58;
+  }
+  mat(M, i, x, y, z, s, a) { const c = Math.cos(a) * s, q = Math.sin(a) * s, o = i * 16; M[o] = c; M[o + 1] = 0; M[o + 2] = -q; M[o + 3] = 0; M[o + 4] = 0; M[o + 5] = s; M[o + 6] = 0; M[o + 7] = 0; M[o + 8] = q; M[o + 9] = 0; M[o + 10] = c; M[o + 11] = 0; M[o + 12] = x; M[o + 13] = y; M[o + 14] = z; M[o + 15] = 1; }
+  /** small plants of one square: {t: 0 bush, 1 hedge, 2 creeper, 3 grass, x, y, z, s, yaw, c} */
+  plant(key, list) { const o = [], M = this.m._matricesTexture, C = this.m._colorsTexture; for (const p of list) { if (!this.free.length) break; const i = this.free.pop(), c = p.t === 2 ? BOUG[Math.floor(p.c * BOUG.length) % 4] : p.t === 3 ? [.72 + p.c * .2, .74, .55] : [.85, 1, .82]; this.mat(M.image.data, i, p.x, p.y, p.z, p.s, p.yaw); C.image.data.set([...c, 0], i * 4); o.push({i, t:p.t, x:p.x, z:p.z}); } if (o.length) M.needsUpdate = C.needsUpdate = true; this.small.set(key, o); }
+  clear(key) { for (const p of this.small.get(key) || []) this.free.push(p.i); this.small.delete(key); }
+  around(x, z, r, f) { const a = Math.floor((x - r) / 32), b = Math.floor((x + r) / 32), c = Math.floor((z - r) / 32), d = Math.floor((z + r) / 32); for (let i = a; i <= b; i++) for (let j = c; j <= d; j++) { const l = this.grid.get(i * 4096 + j); if (l) for (const q of l) f(q); } }
+  update(cam) {
+    const e = cam.matrixWorld.elements, ex = e[12], ez = e[14]; let dx = -e[8], dz = -e[10]; const l = H(dx, dz) || 1; dx /= l; dz /= l; const D1 = L.uTreeD.value, D0 = this.near, tn = Math.tan(cam.fov * Math.PI / 360) * cam.aspect, sl = 1 / H(1, tn), m = this.m, st = m._multiDrawStarts, ct = m._multiDrawCounts, ind = m._indirectTexture.image.data; let n = 0, hash = 0; L.uEyeT.value.set(ex, 0, ez); const li = this.li ||= [];li.length = 0;
+    const put = (g, i) => { st[n] = m.g[g][0] * m.by; ct[n] = m.g[g][1]; ind[n++] = i; hash = (hash * 31 + i * 23 + g) | 0; }, seen = (rx, rz, R) => { const f = rx * dx + rz * dz; return f > -R - 1 && (Math.abs(rx * dz - rz * dx) - f * tn) * sl < R + 1.5; };
+    this.around(ex, ez, D1 + 14, i => { const rx = this.x[i] - ex, rz = this.z[i] - ez, R = this.r[i], d = H(rx, rz) - R; if (d < D1 && seen(rx, rz, R)) li.push([d, this.k[i] * 2 + (d < D0 ? 0 : 1), i]); }); li.sort((a, b) => a[0] - b[0]); for (const q of li) put(q[1], q[2]); // nearest first, so leaves behind leaves are never worked out
+    const q = this.reach; for (const l of this.small.values()) for (const p of l) { const rx = p.x - ex, rz = p.z - ez, d = H(rx, rz); if (d < (p.t === 3 ? q * .45 : q) && seen(rx, rz, 2)) put(KIND.length * 2 + p.t, p.i); } if (hash !== this.last) { this.last = hash; m.show(n); } this.count = n; }
+  shadow(sun) { const q = sun.m[0], m = this.d, st = m._multiDrawStarts, ct = m._multiDrawCounts, ind = m._indirectTexture.image.data; let n = 0; this.around(q.x, q.z, q.r + 34, i => { if (!sun.casts(0, this.x[i], this.z[i], SIZE[KIND[this.k[i]]][1] * this.s[i], this.r[i])) return; const g = m.g[this.k[i]]; st[n] = g[0] * m.by; ct[n] = g[1]; ind[n++] = i; }); m.show(n); }
+  /** trunk in the way at x,z? */
+  hit(x, z, r) { let o = null; this.around(x, z, 2, i => { const dx = x - this.x[i], dz = z - this.z[i], d = H(dx, dz), R = r + .16 + .22 * this.s[i]; if (d < R) o = {x:dx / (d || 1), z:dz / (d || 1), d:R - d}; }); return o; }
+}
