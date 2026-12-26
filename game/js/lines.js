@@ -1,29 +1,20 @@
-// Everything anybody says out loud. The recordings in assets/voice.json are made from this list by tools/voices.mjs.
-/** autowalas, in Kannada: [the words, what they mean, how they are written for the voice if that differs] */
-export const CUSS = {
-  near:[
-    ['ಏಯ್! ರೋಡ್ ನಿಮ್ಮಪ್ಪಂದಾ?', 'Hey! Is this your dad’s road?'],
-    ['ಕಣ್ಣು ಕಾಣ್ಸಲ್ವೇನೋ, ಗೂಬೆ?', 'Can’t you see, you owl?'],
-    ['ಪಕ್ಕಕ್ ಹೋಗೋ ಲೇ, ನನ್ ಮಗನೇ!', 'Move over, you rascal!'],
-    ['ತಲೆ ಕೆಟ್ಟಿದ್ಯಾ ನಿಂಗೆ?', 'Have you lost your mind?'],
-    ['ಯಾವನೋ ನಿಂಗೆ ಲೈಸೆನ್ಸ್ ಕೊಟ್ಟಿದ್ದು?', 'Which fool gave you a licence?'],
-    ['ಹಲ್ಕಾ ನನ್ ಮಗನೇ, ನೋಡ್ಕೊಂಡ್ ಓಡ್ಸೋ!', 'Watch where you’re riding, you scoundrel!'],
-    ['ಲೇ ಯುಲು! ಮನೇಲಿ ಹೇಳ್ಬಿಟ್ ಬಂದಿದ್ಯಾ?', 'Oi, Yulu! Did you say your goodbyes at home?'],
-    ['ಮುಚ್ಕೊಂಡ್ ಹೋಗೋ! ಬಂದ್ಬಿಟ್ಟ ದೊಡ್ಡ ಹೀರೋ!', 'Shut up and go! Here comes the big hero!'],
-    ['ನನ್ ಆಟೋ ಮುಟ್ಬೇಡ ಲೋಫರ್!', 'Don’t touch my auto, you loafer!']],
+// Everything anybody says out loud. The recordings in assets/voice.json are made from this list by tools/voices.mjs: run it again after a change here.
+/** What an autowala calls out in traffic, in Kannada: [the words, what they mean]. go: on his way at you, hit: after a knock, miss: you got out of his way */
+export const AUTO = {
   go:[
-    ['ಸೈಡ್ ಬಿಡೋ! ನನ್ ಗಾಡೀಲಿ ಬ್ರೇಕ್ ಇಲ್ಲ!', 'Out of the way! My auto has no brakes!'],
-    ['ಬಂದೆ ಕಣೋ, ತಪ್ಪಿಸ್ಕೋ ನೋಡೋಣ!', 'Here I come. Let’s see you dodge this!'],
-    ['ಏಯ್ ಯುಲು! ಇವತ್ತು ಬಿಡಲ್ಲ ನಿನ್ನ!', 'Hey Yulu! You’re not getting away today!']],
+    ['ಸೈಡ್ ಬಿಡಿ! ನನ್ ಗಾಡೀಲಿ ಬ್ರೇಕ್ ಇಲ್ಲ!', 'Make way! My auto has no brakes!'],
+    ['ಅರ್ಜೆಂಟ್ ಇದೆ ಬಾಸ್, ಸ್ವಲ್ಪ ಸೈಡ್!', 'I’m in a hurry, boss. Move over a little!'],
+    ['ಬಂದೆ ಬಂದೆ ಬಂದೆ! ಸೈಡ್ ಸೈಡ್!', 'Coming, coming, coming! Side, side!']],
   hit:[
-    ['ಬೇವರ್ಸಿ! ಸಾಯಕ್ಕೆ ನನ್ ಗಾಡೀನೇ ಸಿಕ್ತಾ?', 'You bum! Couldn’t you find another auto to die under?'],
-    ['ಥೂ ನಿನ್ ಮಖಕ್ಕಿಷ್ಟು! ಎದ್ ಹೋಗೋ!', 'Shame on your face! Get up and get lost!'],
-    ['ಥೂ! ಬೆಳಗ್ಗೆ ಎದ್ದು ಯಾರ್ ಮುಖ ನೋಡಿದ್ನೋ!', 'Ugh! Whose face did I wake up to this morning?']],
+    ['ಅಯ್ಯೋ! ನೋಡ್ಕೊಂಡ್ ಓಡ್ಸಿ ಬಾಸ್!', 'Ayyo! Look where you’re riding, boss!'],
+    ['ಸ್ವಲ್ಪ ಅಡ್ಜಸ್ಟ್ ಮಾಡಿ ಬಾಸ್!', 'Please adjust a little, boss!'],
+    ['ಅಯ್ಯೋ! ಬೆಳಗ್ಗೆ ಎದ್ದು ಯಾರ್ ಮುಖ ನೋಡಿದ್ನೋ!', 'Ayyo! Whose face did I wake up to this morning?']],
   miss:[
-    ['ತಪ್ಪಿಸ್ಕೊಂಡ್ಯಾ? ಮುಂದೆ ಸಿಗ್ತೀಯಾ ಬಾ!', 'Got away, did you? I’ll get you up ahead!'],
-    ['ಬದುಕ್ಕೊಂಡೆ ಹೋಗೋ, ಗೂಬೆ!', 'You live. Now get lost, you owl!']]
+    ['ತಪ್ಪಿಸ್ಕೊಂಡ್ರಾ? ಸೂಪರ್ ಬಾಸ್!', 'You got away? Super, boss!'],
+    ['ಪರ್ವಾಗಿಲ್ಲ, ಚೆನ್ನಾಗ್ ಓಡಿಸ್ತೀರಾ!', 'Not bad. You ride well!']]
 };
-/** founders outside the VC offices: a, r and t are three voices. A third entry is only for the voice, where it would misread the words. */
+/** Startup talk. Each line is [who, the words, how they are written for the voice if it would misread them]. a and r are two men, t is a woman: a talk goes to people who have those voices, and one with a single voice to somebody on the phone.
+ *  k is the driver of a parked auto: [k, the words in Kannada, what they mean]. */
 export const TALKS = [
   [['a', 'So basically, we’re Yulu, but for dogs.', 'So basically, we are Yooloo, but for dogs.'], ['t', 'Okay. What’s the TAM?', 'Okay. What’s the tam?'], ['a', 'Every dog.']],
   [['r', 'We’re pre-revenue, but the waitlist is insane.'], ['a', 'How many?'], ['r', 'Forty.'], ['a', 'Forty thousand?'], ['r', 'Forty. But very high intent.']],
@@ -35,10 +26,60 @@ export const TALKS = [
   [['t', 'The VC loved it. He said he’ll circle back.', 'The V.C. loved it. He said he’ll circle back.'], ['a', 'That’s a no.'], ['r', 'That’s a no in a nice jacket.']],
   [['r', 'Are you profitable?'], ['t', 'We are default alive. Emotionally.']],
   [['t', 'Ten minute delivery is too slow. We deliver before you order.'], ['a', 'How is that even possible?'], ['t', 'We just leave things outside your house.']],
-  [['a', 'What do you do?'], ['r', 'I’m a founder.'], ['a', 'And before that?'], ['r', 'Also founder. Smaller company, same flat.']]];
-/** one person on the phone */
-export const CALLS = [
+  [['a', 'What do you do?'], ['r', 'I’m a founder.'], ['a', 'And before that?'], ['r', 'Also founder. Smaller company, same flat.']],
+  // two men
+  [['a', 'So what’s your moat?'], ['r', 'Our office is behind Silk Board. Nobody can reach us.']],
+  [['r', 'So you quit your job?'], ['a', 'I’m not unemployed. I’m pre-seed.']],
+  [['r', 'How’s the work-life balance?'], ['a', 'Perfect. I work, and my co-founder has a life.']],
+  [['a', 'Bro, it’s Airbnb for parking.'], ['r', 'In Indiranagar? Take all my money.']],
+  [['r', 'Did you read the term sheet?'], ['a', 'I asked the AI to read it.', 'I asked the A.I. to read it.'], ['r', 'And?'], ['a', 'It wished me luck.']],
+  [['a', 'I left Google for this.'], ['r', 'The company?'], ['a', 'No, the tab.']],
+  [['a', 'What does your startup do?'], ['r', 'We help startups.'], ['a', 'Do what?'], ['r', 'Help other startups.']],
+  [['r', 'We use AI agents for everything.', 'We use A.I. agents for everything.'], ['a', 'Who manages the agents?'], ['r', 'Three interns.']],
+  [['r', 'I’m skipping dinner today.'], ['a', 'For your health?'], ['r', 'For the runway.']],
+  [['a', 'Our app tells you when to drink water.'], ['r', 'How does it make money?'], ['a', 'It sells the water.']],
+  [['r', 'My therapist told me to stop pitching to her.'], ['a', 'And?'], ['r', 'She’s in for five percent.']],
+  [['a', 'What’s your exit plan?'], ['r', 'The back door. Rent is due.']],
+  // a man and a woman
+  [['a', 'We just closed a round.'], ['t', 'Seed?'], ['a', 'Masala dosa.']],
+  [['a', 'The investor loves our team.'], ['t', 'It’s just you.'], ['a', 'Exactly. Zero conflicts.']],
+  [['t', 'We’re hiring a co-founder.'], ['a', 'What happened to the last one?'], ['t', 'He asked for a salary.']],
+  [['t', 'He ghosted me.'], ['a', 'Your boyfriend?'], ['t', 'Worse. My angel investor.']],
+  [['a', 'We’re building for Bharat.'], ['t', 'Where did you do the research?'], ['a', '12th Main.', 'Twelfth Main.']],
+  [['a', 'I wake up at five every day.'], ['t', 'To work?'], ['a', 'To post about it.']],
+  [['a', 'Let’s take this offline.'], ['t', 'We’re standing on a footpath.'], ['a', 'More offline.']],
+  [['t', 'We found product-market fit.'], ['a', 'Which market?'], ['t', 'Russell Market. We sell onions now.']],
+  [['t', 'Our valuation is forty crores.'], ['a', 'Based on what?'], ['t', 'Vibes. And one spreadsheet.']],
+  [['t', 'What’s your north star metric?'], ['a', 'How often I say north star metric.']],
+  [['t', 'We raised two crores.'], ['a', 'For the product?'], ['t', 'For the deposit on a flat here.']],
+  [['t', 'We’re AI first.', 'We’re A.I. first.'], ['r', 'And second?'], ['t', 'Also AI. Revenue is fifth.', 'Also A.I. Revenue is fifth.']],
+  [['r', 'Our burn rate is mostly coffee.'], ['t', 'Then drink less coffee.'], ['r', 'We’re a coffee startup.']],
+  [['r', 'Our churn is zero.'], ['t', 'Wow. How many customers?'], ['r', 'Also zero.']],
+  [['r', 'Why an office in Indiranagar?'], ['t', 'The rent keeps us hungry.']],
+  [['t', 'The demo crashed.'], ['r', 'What did you tell them?'], ['t', 'That it’s a privacy feature.']],
+  [['r', 'My dog taught me leadership. I posted about it.'], ['t', 'How did it do?'], ['r', 'The dog got three job offers.']],
+  [['r', 'Our app finds you an auto in one minute.'], ['t', 'And he actually comes?'], ['r', 'No. But he says no much faster.']],
+  [['r', 'Stealth mode is going really well.'], ['t', 'How can you tell?'], ['r', 'Nobody has heard of us.']],
+  [['t', 'Do you have users?'], ['r', 'We have a WhatsApp group.'], ['t', 'Do they like it?'], ['r', 'My mother has muted it.']],
+  // on the phone
   [['r', 'No, Amma. I did not lose my job. I am building in stealth mode.', 'No, Ummah. I did not lose my job. I am building in stealth mode.']],
   [['a', 'Bro, the deck has sixty slides. Slide one is just my face.']],
   [['r', 'Tell the landlord we are in a quiet period. And no, he cannot have equity.']],
-  [['a', 'I’m in a meeting. With whom? With myself. It’s a solo founder thing.']]];
+  [['a', 'I’m in a meeting. With whom? With myself. It’s a solo founder thing.']],
+  [['r', 'Yes, this is the CEO. And support. And delivery.', 'Yes, this is the C.E.O. And support. And delivery.']],
+  [['a', 'Five minutes, bro. Just crossing Silk Board.']],
+  [['t', 'No, Papa. A seed round is not gardening.']],
+  [['r', 'The server is not down. It is working from home.']],
+  [['a', 'Yes, it’s a spreadsheet. But now it has a login page.']],
+  [['t', 'Pay me in cash this time. No more equity.']],
+  [['r', 'Mummy, tell Sharma uncle I’m a CEO. No, don’t tell him of what.', 'Mummy, tell Sharma uncle I’m a C.E.O. No, don’t tell him of what.']],
+  [['t', 'I can’t talk, I’m scaling. No, Mummy, not the weighing scale.']],
+  [['a', 'Bro, this meeting could have been a dosa.']],
+  [['t', 'We didn’t fire him. We open-sourced him.']],
+  // autowalas, waiting for a passenger
+  [['k', 'ಮೀಟರ್ ಬೇಡ ಬಾಸ್, ಈಕ್ವಿಟಿ ಕೊಡಿ.', 'Forget the meter, boss. Give me equity.']],
+  [['k', 'ನನ್ ಆಟೋನೂ ಸ್ಟಾರ್ಟಪ್ಪೇ ಬಾಸ್. ದಿನಾ ಲಾಸು.', 'My auto is a startup too, boss. It loses money every day.']],
+  [['k', 'ನಿನ್ನೆ ಒಬ್ರು ಪಿಚ್ ಡೆಕ್ ತೋರಿಸಿದ್ರು. ನಾನೇ ರಿಜೆಕ್ಟ್ ಮಾಡ್ದೆ.', 'Somebody showed me their pitch deck yesterday. I rejected it.']],
+  [['k', 'ಒಂದೂವರೆ ಮೀಟರ್ ಅಲ್ಲ ಬಾಸ್, ಅದು ಸರ್ಜ್ ಪ್ರೈಸಿಂಗ್.', 'It’s not one and a half times the meter, boss. It’s surge pricing.']],
+  [['k', 'ಬಾಡಿಗೆ ಇಲ್ಲ ಅನ್ಬೇಡಿ, ಪ್ರೀ-ರೆವಿನ್ಯೂ ಅನ್ನಿ.', 'Don’t say I have no passengers. Say pre-revenue.']],
+  [['k', 'ಕೋರಮಂಗಲಾನಾ? ಬರಲ್ಲ ಬಾಸ್. ಅದು ನಮ್ ಮಾರ್ಕೆಟ್ ಅಲ್ಲ.', 'Koramangala? Can’t go, boss. That’s not our market.']]];
