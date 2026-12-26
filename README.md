@@ -2,7 +2,7 @@
 
 Ride a Yulu around Indiranagar, Bengaluru, in your browser. The streets, buildings and metro line are laid out from OpenStreetMap, with more than 70 real eating places along them, from Toit and MTR 1924 to Corner House. Autos try to hit you, so keep dodging, or switch that off in the menu.
 
-The roads have potholes and the footpaths have garbage, placed the way news photos of the neighbourhood show them. Get off the Yulu whenever you like and walk. Founders stand talking on almost every street, and you hear them once you come close. [Watch all of that in 10 seconds](docs/new-features.mp4).
+The roads have potholes and the footpaths have garbage, placed the way news photos of the neighbourhood show them. Get off the Yulu whenever you like and walk. Founders stand talking on almost every street, and you hear them once you come close. [Watch all of that in 10 seconds](https://rishabhjaiz.github.io/indiranagar-on-a-yulu/new-features.mp4).
 
 ![The Yulu on 100 Feet Road as a BMTC bus goes past](docs/indiranagar.jpg)
 

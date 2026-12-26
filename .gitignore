@@ -15,4 +15,4 @@ node_modules/
 
 # videos, except the small one in the README: the walkthrough is over GitHub's limit of 100 MB per file
 *.mp4
-!/docs/new-features.mp4
+!/game/new-features.mp4
