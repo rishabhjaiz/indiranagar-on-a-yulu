@@ -2,7 +2,7 @@
 
 Ride a Yulu around Indiranagar, Bengaluru, in your browser. The streets, buildings and metro line are laid out from OpenStreetMap, with more than 70 real eating places along them, from Toit and MTR 1924 to Corner House. Autos try to hit you, so keep dodging, or switch that off in the menu.
 
-The roads have potholes and the footpaths have garbage, placed the way news photos of the neighbourhood show them. Get off the Yulu whenever you like and walk. Founders stand talking on almost every street, and you hear them once you come close.
+The roads have potholes and the footpaths have garbage, placed the way news photos of the neighbourhood show them. Get off the Yulu whenever you like and walk. Founders stand talking on almost every street, and you hear them once you come close. [Watch all of that in 10 seconds](docs/new-features.mp4).
 
 ![The Yulu on 100 Feet Road as a BMTC bus goes past](docs/indiranagar.jpg)
 
@@ -36,9 +36,9 @@ Then open http://localhost:8347. There is nothing to install or build. Either wa
 
 - `game/` is the whole game, as plain files that any web server can serve.
 - `data/` has the OpenStreetMap extracts, and the scripts that build the street map from them.
-- `tools/` has the scripts that test the game and film the walkthrough video. They need `npm install`, and Google Chrome on a Mac.
+- `tools/` has the scripts that test the game and film the videos. They need `npm install`, and Google Chrome on a Mac.
 
-The videos are not here because they are over GitHub's limit of 100 MB per file. The 3D models in `game/assets` are the finished, smaller copies. [3d-models-list.md](3d-models-list.md) lists the full-size originals.
+The walkthrough video is not here because it is over GitHub's limit of 100 MB per file. The 3D models in `game/assets` are the finished, smaller copies. [3d-models-list.md](3d-models-list.md) lists the full-size originals.
 
 ## Credits
 

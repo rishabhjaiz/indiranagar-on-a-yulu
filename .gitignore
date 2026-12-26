@@ -13,5 +13,6 @@ node_modules/
 # recorded lines, only for playing on this computer
 /game/assets/voice.json
 
-# videos: over GitHub's limit of 100 MB per file
+# videos, except the small one in the README: the walkthrough is over GitHub's limit of 100 MB per file
 *.mp4
+!/docs/new-features.mp4

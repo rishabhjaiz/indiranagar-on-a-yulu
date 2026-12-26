@@ -1,5 +1,5 @@
 /* the game's own signs and numbers, bigger, because most people will see the video on a phone */
-#hud nav,#keys,#route,#pad,#tch,.osm{display:none!important}#hud{--g:58px}#hud>*{visibility:hidden}
+#hud nav,#keys,#hop,#route,#pad,#tch,.osm{display:none!important}#hud{--g:58px}#hud>*{visibility:hidden}
 body[data-hud~=cap] #cap,body[data-hud~=spd] #spd,body[data-hud~=pole] #pole,body[data-hud~=mini] #mini,body[data-hud~=warn] #warn,body[data-hud~=dod] #dod{visibility:visible}body:not([data-hud~=say]) #say{visibility:hidden}body:not([data-hud~=street]) #street{display:none}
 #cap{font-size:46px;max-width:1560px;padding:20px 38px 17px;border-radius:14px;bottom:62px;background:rgba(5,20,14,.86)}#cap b{font-size:66px;padding-top:8px}#cap.on{transition:none}
 #warn{font-size:52px;padding:22px 38px 12px;border-radius:14px;bottom:auto;top:90px}
