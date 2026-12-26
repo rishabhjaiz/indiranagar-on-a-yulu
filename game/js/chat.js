@@ -1,7 +1,7 @@
 // People you can hear: founders talking shop on every street, autowalas waiting for a passenger, and the one who has just run into you.
 import {H, rng} from './map.js';
 import {TS} from './ground.js';
-import {AUTO, TALKS, ALONE, EAR} from './lines.js';
+import {AUTO, TALKS, ALONE, OUCH, EAR} from './lines.js';
 const PI = Math.PI, mix = (L, r = Math.random) => { for (let i = L.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [L[i], L[j]] = [L[j], L[i]]; } return L; };
 /** every talk with its number, whose voices it needs and about how many seconds it takes */
 const TALK = TALKS.map((L, i) => ({L, i, who:[...new Set(L.map(q => q[0]))].join(''), sec:L.reduce((s, q) => s + 1.1 + q[1].length * .055, 0)}));
@@ -34,22 +34,28 @@ export class Chat {
   /** An autowala calls out. After a knock he always does; on the way he does so now and then, and never into somebody else's talk; if he is still far away, not before he is close. at() tells where the voice comes from while it lasts */
   shout(k, at, seed = 0) { if (k !== 'hit') { if (this.hush <= 0) this.due = {k, at, seed, t:k === 'go' ? 7 : 1.5}; return; } this.call(k, at, seed); }
   call(k, at, seed) { this.due = null; this.foul?.h.stop(); const i = this.line(k), [kn, en] = AUTO[k][i], h = this.say(k + i, .94 + (seed % 7) * .022, kn, 'k'); this.foul = {h, at}; this.hush = 25; this.show(kn, en); }
+  /** their talk is over for now: one of them has been punched. And nobody else begins one before that person has had their say */
+  cut(p, sec) { this.mum = this.t + 4.5; const g = this.groups.find(g => g.who !== 'k' && g.men.includes(p)); if (!g) return null; g.shut = this.t + sec; if (this.cur === g) { this.h?.stop(); this.h = null; g.j = 0; g.k = null; this.cur = null; if (!this.foul) this.show(); } g.men.forEach(q => q && this.pose(q, 'idle')); return g; }
+  /** what somebody says who sits on the road, and now and then what a friend adds. at() tells where they are */
+  ouch(p, g, her, at, k = g ? g.who.length < 2 ? 'call' : 'work' : 'else') { const i = this.deal(k), who = g ? g.who[g.men.indexOf(p)] : her ? 't' : 'ar'[p.t >> 1 & 1], m = g?.men.findIndex((q, j) => q && q !== p && q.own == null), h = this.aside('o_' + k + i + who, OUCH[k][i], who, at); if (k === 'work' && m >= 0 && Math.random() < .6) this.add = {g, m, t:.35, h}; return h; }
+  deal(k) { let d = this.deck['o_' + k]; if (!d?.length) { d = this.deck['o_' + k] = mix(OUCH[k].map((_, i) => i)); if (d.length > 1 && d.at(-1) === this.prev['o_' + k]) d.unshift(d.pop()); } return this.prev['o_' + k] = d.pop(); }
+  aside(id, [w, x], who, at) { this.due = null; this.mum = 0; this.foul?.h.stop(); const h = this.say(id, 1, w, who, x); this.foul = {h, at}; this.hush = Math.max(this.hush, 8); this.show('', `“${w}”`); return h; }
   /** is there somebody to listen to? A driver says one thing, and then all of them leave you alone for a while */
-  here(g) { return g.who !== 'k' ? !!g.men[0] : this.t - this.kt > 45 && this.t - (g.t ?? -999) > 180; }
+  here(g) { return g.who !== 'k' ? !!g.men[0] && !(g.shut > this.t) : this.t - this.kt > 45 && this.t - (g.t ?? -999) > 180; }
   /** what a group talks about next: something its voices can say that you have not heard for the longest time. On the way past, it must be over within the T seconds you are near, if need be a single line, and nothing you have just heard: saying nothing is better than half a talk */
   pick(g, T) { let b = null, m = 1e9; for (const k of T > 60 ? TALK : [...TALK, ...SNAP]) { if (k.of ? g.who.length < 2 || !g.who.includes(k.who) : g.who.length < 2 || k.who.length < 2 ? k.who !== g.who : [...k.who].some(v => !g.who.includes(v))) continue; const s = k.t ??= -300 - Math.random() * 99; if (s < m && (T > 60 || (k.sec < T && this.t - s > 240))) { m = s; b = k; } } if (b) { b.t = this.t; if (b.of) b.of.t = this.t; else for (const k of SNAP) if (k.of === b) k.t = this.t; } return b; }
   update(dt, you, yaw) {
     // a voice carries ten metres, a little further ahead of you when you are quick, so that there is time for a whole sentence
-    this.t += dt; this.hush -= dt; const reach = EAR.near + Math.min(4, you.v * .36), where = (x, z) => [H(x - you.x, z - you.z), Math.sin(Math.atan2(x - you.x, z - you.z) - yaw)], ahead = g => (g.x - you.x) * you.fx + (g.z - you.z) * you.fz, c = this.cur, W = this.due; if (W) { if (this.h || c?.k || (W.t -= dt) < 0) this.due = null; else if (where(...W.at())[0] < EAR.near) this.call(W.k, W.at, W.seed); } const F = this.foul;
+    this.t += dt; this.hush -= dt; const reach = EAR.near + Math.min(4, you.v * .36), where = (x, z) => [H(x - you.x, z - you.z), Math.sin(Math.atan2(x - you.x, z - you.z) - yaw)], ahead = g => (g.x - you.x) * you.fx + (g.z - you.z) * you.fz, c = this.cur, W = this.due; if (W) { if (this.h || c?.k || (W.t -= dt) < 0) this.due = null; else if (where(...W.at())[0] < EAR.near) this.call(W.k, W.at, W.seed); } const F = this.foul, A = this.add; if (A && !A.h.on && (A.t -= dt) < 0) { this.add = null; const p = A.g.men[A.m]; if (p && p.own == null && !F) { const i = this.deal('mate'), v = A.g.who[A.m]; this.aside('o_mate' + i + v, OUCH.mate[i], v, () => [p.x, p.z]); this.pose(p, 'talk'); } }
     if (F) { const [d, pan] = where(...F.at()); F.h.place(d * .75, pan, 1.25); if (!F.h.on) { this.foul = null; if (this.h?.on && this.seen) this.show(...this.now); else this.show(); } }
     // the nearest people that you have not passed yet, but whoever is talking may finish
     let g = null, gd = reach + 1; if (c && (this.h || c.j) && this.here(c) && where(c.x, c.z)[0] < EAR.gone) g = c; else for (const q of this.groups) { const d = H(q.x - you.x, q.z - you.z) - (q === c ? 1.5 : 0); if (d < gd && this.here(q) && !(you.v > 2 && ahead(q) < -4)) { gd = d; g = q; } }
     if (g !== c) { this.h?.stop(); this.h = null; if (c) { c.j = 0; c.k = null; this.rest(c); if (!this.foul) this.show(); } this.cur = g; this.wait = .15; } if (!g) return; const [d, pan] = where(g.x, g.z);
     if (this.h) { this.h.place(d, pan, this.foul ? .4 : 1.05); const near = d < EAR.gone - .5; if (near !== this.seen && !this.foul) { this.seen = near; near ? this.show(...this.now) : this.show(); } if (!this.h.on && this.h.cut) { this.h = null; this.wait = .6; } else if (!this.h.on) { this.h = null; g.j++; this.wait = .28; if (g.j >= g.k.L.length) { g.j = 0; g.k = null; g.t = this.t; if (g.who === 'k') this.kt = this.t; this.wait = 1.7; if (!this.foul) this.show(); this.rest(g); } } }
-    else if (this.seen && d > EAR.near + 1 && !F) { this.seen = false; this.show(); } else if (!F && d < (you.v > 2 && ahead(g) > 0 ? reach : EAR.near) && (this.wait -= dt) < 0) { const f = ahead(g); g.k ||= this.pick(g, you.v < 2 ? 99 : (f + EAR.gone) / you.v); if (!g.k) { this.wait = .5; return; } const j = g.j ||= 0, [v, w, x] = g.k.L[j], k = v === 'k'; this.h = this.say('t' + g.k.i + '_' + ((g.k.j0 | 0) + j), 1, w, v, k ? w : x);
+    else if (this.seen && d > EAR.near + 1 && !F) { this.seen = false; this.show(); } else if (!F && !(this.mum > this.t) && d < (you.v > 2 && ahead(g) > 0 ? reach : EAR.near) && (this.wait -= dt) < 0) { const f = ahead(g); g.k ||= this.pick(g, you.v < 2 ? 99 : (f + EAR.gone) / you.v); if (!g.k) { this.wait = .5; return; } const j = g.j ||= 0, [v, w, x] = g.k.L[j], k = v === 'k'; this.h = this.say('t' + g.k.i + '_' + ((g.k.j0 | 0) + j), 1, w, v, k ? w : x);
       this.h.place(you.v > 2 && f > 4 ? d * .4 : d, pan, this.foul ? .4 : 1.05); /* a device's own voice stays as loud as it starts, and you are about to come closer */ this.now = k ? [w, x] : ['', `“${w}”`]; this.seen = true; if (!this.foul && this.seen) this.show(...this.now); if (g.who.length > 1) g.men.forEach((p, i) => p && this.pose(p, g.who[i] === v ? 'talk' : 'idle')); } }
   pose(p, m) { if (p.mode !== m) this.folk.set(p, m); }
   /** nobody listens: one of them goes on talking, without a sound */
   rest(g) { if (g.who.length > 1) g.men.forEach((p, i) => p && this.pose(p, i ? 'idle' : 'talk')); }
-  quiet() { this.due = null; this.h?.stop(); this.foul?.h.stop(); if (this.cur) { this.cur.j = 0; this.cur.k = null; } this.h = this.foul = this.cur = null; this.show(); }
+  quiet() { this.due = this.add = null; this.h?.stop(); this.foul?.h.stop(); if (this.cur) { this.cur.j = 0; this.cur.k = null; } this.h = this.foul = this.cur = null; this.show(); }
 }

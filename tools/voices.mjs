@@ -1,5 +1,5 @@
 // Records every line in game/js/lines.js with the voices that come with macOS: node tools/voices.mjs [keep-folder]
-import fs from 'fs'; import os from 'os'; import path from 'path'; import {execFileSync, spawnSync} from 'child_process'; import {fileURLToPath} from 'url'; import {AUTO, TALKS} from '../game/js/lines.js';
+import fs from 'fs'; import os from 'os'; import path from 'path'; import {execFileSync, spawnSync} from 'child_process'; import {fileURLToPath} from 'url'; import {AUTO, TALKS, OUCH} from '../game/js/lines.js';
 const P = path.dirname(fileURLToPath(import.meta.url)), T = process.argv[2] || (d => (process.on('exit', () => { try { fs.rmSync(d, {recursive:true, force:true, maxRetries:4, retryDelay:150}); } catch {} }), d))(fs.mkdtempSync(os.tmpdir() + '/vox-')), RATE = 22050; fs.mkdirSync(T, {recursive:true});
 const VOICE = {k:'Soumya', a:'Aman (English (India))', r:'Rishi', t:'Tara (English (India))'};
 export const wav = f => { const b = fs.readFileSync(f); let p = 12; while (p < b.length) { const id = b.toString('latin1', p, p + 4), n = b.readUInt32LE(p + 4); if (id === 'data') { const m = Math.min(n, b.length - p - 8) >> 1, o = new Float32Array(m); for (let i = 0; i < m; i++) o[i] = b.readInt16LE(p + 8 + i * 2) / 32768; return o; } p += 8 + n + (n & 1); } };
@@ -19,4 +19,6 @@ for (const [k, L] of Object.entries(AUTO)) L.forEach(([kn], i) => auto(k + i, kn
 // ---- founders: three Indian English voices, close by
 const talk = (id, L) => L.forEach(([v, en, sp], j) => { if (v === 'k') return auto(`${id}_${j}`, en, 1); let x = say(v, {a:196, r:184, t:192}[v], sp || en.replace(/’/g, "'"), `${id}_${j}`); x = biquad(x, 'hp', 110, .7); x = biquad(x, 'pk', 2600, .9, 2.5); put(`${id}_${j}`, street(level(x, -16, 1.1), [[31, .10], [63, .06]])); });
 TALKS.forEach((L, i) => talk('t' + i, L));
+// ---- whoever has just been punched, in every voice
+for (const [k, L] of Object.entries(OUCH)) L.forEach(([en, sp], i) => { for (const v of 'art') { talk('o', [[v, en, sp]]); clips[`o_${k}${i}${v}`] = clips.o_0; sec[`o_${k}${i}${v}`] = sec.o_0; } }); delete clips.o_0; delete sec.o_0;
 const out = path.join(P, '../game/assets/voice.json'); fs.writeFileSync(out, JSON.stringify({len:Object.fromEntries(Object.entries(sec).map(([k, v]) => [k, +v.toFixed(2)])), clips})); console.log(Object.keys(clips).length, 'clips', Object.values(sec).reduce((a, b) => a + b, 0).toFixed(0), 's', fs.statSync(out).size >> 10, 'KB');

@@ -4,7 +4,7 @@ import {pack, b64, unzip, base} from './pack.js';
 import {U} from './core.js';
 const V3 = THREE.Vector3, Q4 = THREE.Quaternion, M4 = THREE.Matrix4, clamp = THREE.MathUtils.clamp;
 export const NB = 23, PEL = 1, HEAD = 6, ARM = {[-1]:[7, 8, 9, 10], 1:[11, 12, 13, 14]}; const PAR = [-1, 0, 1, 2, 3, 4, 5, 5, 7, 8, 9, 5, 11, 12, 13, 2, 15, 16, 17, 2, 19, 20, 21];
-const S0 = 2, S1 = 3, S2 = 4, NECK = 5, LEG = {[-1]:[15, 16, 17, 18], 1:[19, 20, 21, 22]}; // -1 is the left side
+export const S0 = 2, S1 = 3, S2 = 4, NECK = 5, LEG = {[-1]:[15, 16, 17, 18], 1:[19, 20, 21, 22]}; // -1 is the left side
 /** Skin, hair and cloth. aM: roughness, kind (<.25 cloth, .25-.75 skin), open sky, - */
 export const SKIN = {frag:s => s.replace('#include <aomap_fragment>', 'float va=vM.b;reflectedLight.indirectDiffuse*=va*.8+.2*va*va;reflectedLight.indirectSpecular*=va*va;reflectedLight.directDiffuse*=mix(.6,1.,smoothstep(0.,.5,va));\nfloat vn1=saturate(dot(geometryNormal,geometryViewDir)),skn=step(.25,vM.g)*step(vM.g,.75);reflectedLight.indirectDiffuse+=diffuseColor.rgb*vec3(.10,.035,.02)*skn*(1.-vn1);reflectedLight.indirectDiffuse*=1.+(1.-skn)*.35*pow(1.-vn1,3.);')};
 export function personMat(tex) {
@@ -29,8 +29,8 @@ const X = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(() => new V3()), QA = new Q4(), QB 
 const frame = (m, d, h) => { const a = X[7].copy(d).normalize(), c = X[8].copy(h).addScaledVector(a, -h.dot(a)).normalize(), b = X[9].crossVectors(c, a); return m.makeBasis(a, b, c); };
 /** turn that carries rest direction d0 with hinge h0 onto direction d with hinge h */
 const turn = (q, d0, h0, d, h) => { frame(MA, d0, h0); MA.transpose(); frame(MB, d, h); return q.setFromRotationMatrix(MB.multiply(MA)); };
-const REST = {arm:{[-1]:new V3(0, -1, 0), 1:new V3(0, 1, 0)}, leg:new V3(-1, 0, 0)};
-function limb(B, ids, target, pole, h0, stretch = .995) { const [a, b, c] = ids, A = B.p[a], L1 = B.d[b].length(), L2 = B.d[c].length(), to = X[0].subVectors(target, A); let L = to.length(); const mx = (L1 + L2) * stretch; if (L > mx) { to.multiplyScalar(mx / L); L = mx; } const u = X[1].copy(to).divideScalar(L), k = clamp((L1 * L1 + L * L - L2 * L2) / (2 * L1 * L), -1, 1), s = Math.sqrt(1 - k * k), pp = X[2].copy(pole).addScaledVector(u, -pole.dot(u)).normalize(); const d1 = X[3].copy(u).multiplyScalar(k).addScaledVector(pp, s), el = X[4].copy(A).addScaledVector(d1, L1), d2 = X[5].copy(A).add(to).sub(el).normalize(); const hinge = X[6].crossVectors(d1, d2); if (hinge.lengthSq() < 1e-6) hinge.crossVectors(d1, X[2].clone().negate()); hinge.normalize(); limb.h.copy(hinge); turn(B.D[a], B.d[b], h0, d1, hinge); B.p[b].copy(el); limb.d2.copy(d2); turn(B.D[b], B.d[c], h0, d2, hinge); B.p[c].copy(el).addScaledVector(d2, L2); }
+export const REST = {arm:{[-1]:new V3(0, -1, 0), 1:new V3(0, 1, 0)}, leg:new V3(-1, 0, 0)};
+export function limb(B, ids, target, pole, h0, stretch = .995) { const [a, b, c] = ids, A = B.p[a], L1 = B.d[b].length(), L2 = B.d[c].length(), to = X[0].subVectors(target, A); let L = to.length(); const mx = (L1 + L2) * stretch; if (L > mx) { to.multiplyScalar(mx / L); L = mx; } const u = X[1].copy(to).divideScalar(L), k = clamp((L1 * L1 + L * L - L2 * L2) / (2 * L1 * L), -1, 1), s = Math.sqrt(1 - k * k), pp = X[2].copy(pole).addScaledVector(u, -pole.dot(u)).normalize(); const d1 = X[3].copy(u).multiplyScalar(k).addScaledVector(pp, s), el = X[4].copy(A).addScaledVector(d1, L1), d2 = X[5].copy(A).add(to).sub(el).normalize(); const hinge = X[6].crossVectors(d1, d2); if (hinge.lengthSq() < 1e-6) hinge.crossVectors(d1, X[2].clone().negate()); hinge.normalize(); limb.h.copy(hinge); turn(B.D[a], B.d[b], h0, d1, hinge); B.p[b].copy(el); limb.d2.copy(d2); turn(B.D[b], B.d[c], h0, d2, hinge); B.p[c].copy(el).addScaledVector(d2, L2); }
 limb.h = new V3(); limb.d2 = new V3();
 const rx = (q, a) => q.setFromAxisAngle(rx.v, a), ry = (q, a) => q.setFromAxisAngle(ry.v, a), rz = (q, a) => q.setFromAxisAngle(rz.v, a); rx.v = new V3(1, 0, 0); ry.v = new V3(0, 1, 0); rz.v = new V3(0, 0, 1);
 const euler = (q, p, y, r) => ry(q, y).multiply(rz(QA, r)).multiply(rx(QB, p));
@@ -55,12 +55,28 @@ const RUN = {hip:[0, 0, 0], lean:.19, hunch:.10, headUp:.35, knee:[.05, .10, -1]
 /** an easy run: ph 0..1 is two steps, 0 the left foot landing */
 export function jog(B, ph) { const w = 2 * Math.PI, s = RUN, c = Math.cos(w * (ph - .95)); s.hip[1] = B.height - .062 + .026 * Math.cos(2 * w * (ph - .43)); s.hip[0] = -.012 * Math.sin(w * (ph - .02)); s.twist = .17 * c; s.look = -.17 * c * .45; s.side = .02 * Math.sin(w * (ph - .17));
   for (const e of [-1, 1]) { const u = ((ph + (e > 0 ? .5 : 0)) % 1 + 1) % 1, f = s.feet[e], a = s.swing[e]; f[0] = e * .062; f[1] = at(u, 2); f[2] = -at(u, 1); s.toe[e][0] = at(u, 3); const k = Math.cos(w * (u - .95)); a[0] = -.20 - .50 * k; a[1] = 1.55 - .16 * k; } sit(B, s); }
+// ---------- a pose put aside, to go over into another one ----------
+export const still = () => ({D:Array.from({length:NB}, () => new Q4()), p:Array.from({length:NB}, () => new V3())}), save = (B, s) => { for (let b = 0; b < NB; b++) { s.D[b].copy(B.D[b]); s.p[b].copy(B.p[b]); } return s; };
+/** k 0: the pose put aside, 1: the one B is in */
+export const blend = (B, s, k) => { for (let b = 0; b < NB; b++) { B.D[b].copy(QA.copy(s.D[b]).slerp(B.D[b], k)); B.p[b].lerpVectors(s.p[b], B.p[b], k); } };
+// ---------- fists ----------
+/** The riders' fingers are bent round a handlebar. For a fist they roll in the rest of the way: every point beyond the knuckles is bent along with its finger. Gives the points of one hand (e -1 left, 1 right) and where they and their normals are, open (a) and closed (b) */
+function grip(g, B, e) {
+  const pos = g.attributes.position.array, nor = g.attributes.normal.array, J = g.attributes.skinIndex, W = g.attributes.skinWeight, hb = ARM[e][3], o = B.p0[hb], at = []; let big = 0; for (let i = 0; i < J.count; i++) { let w = 0; for (let k = 0; k < 4; k++) if (J.getComponent(i, k) === hb) w += W.getComponent(i, k); if (w > .5) { at.push(i); big = Math.max(big, Math.hypot(pos[i * 3] - o.x, pos[i * 3 + 1] - o.y, pos[i * 3 + 2] - o.z)); } }
+  const sc = big / .155, a = new V3(.68, -.70, -.2).normalize(), c = new V3(0, 0, 1).addScaledVector(a, -a.z).normalize(), n = new V3().crossVectors(a, c), S = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }, F = {at, a:new Float32Array(at.length * 6), b:new Float32Array(at.length * 6), k:0}, v = new V3(), m = new V3();
+  at.forEach((i, q) => { for (let j = 0; j < 3; j++) { F.a[q * 6 + j] = F.b[q * 6 + j] = pos[i * 3 + j]; F.a[q * 6 + 3 + j] = F.b[q * 6 + 3 + j] = nor[i * 4 + j]; } v.set((pos[i * 3] - o.x) * e, pos[i * 3 + 1] - o.y, pos[i * 3 + 2] - o.z).multiplyScalar(1000 / sc); m.set(nor[i * 4] * e, nor[i * 4 + 1], nor[i * 4 + 2]);
+    // along the hand, towards the palm, across from the forefinger (-33) to the little one (18), in millimetres
+    const u = v.dot(a), w = v.dot(n), x = clamp(v.dot(c), -40, 24), u0 = 78 - .235 * x, th0 = (57 + .25 * x) * Math.PI / 180, L = 77 - .35 * (x + 33), du = u - u0, dw = w - 8, s = du * Math.cos(th0) + dw * Math.sin(th0), off = du * Math.sin(th0) - dw * Math.cos(th0); if (s < -5 || off < -20) return;
+    const bend = s => .60 * S(-5, 9, s) + 1.72 * S(L * .36, L * .60, s) + 1.0 * S(L * .68, L * .86, s); let U = u0 - 5 * Math.cos(th0), Y = 8 - 5 * Math.sin(th0); for (let r = -5; r < s; r += .5) { const h = Math.min(.5, s - r), t = th0 + bend(r + h / 2); U += Math.cos(t) * h; Y += Math.sin(t) * h; } const f = bend(s), t = th0 + f; U += Math.sin(t) * off; Y -= Math.cos(t) * off;
+    const z = v.dot(c), mu = m.dot(a), mw = m.dot(n), mz = m.dot(c), nu = mu * Math.cos(f) - mw * Math.sin(f), nw = mu * Math.sin(f) + mw * Math.cos(f); v.copy(a).multiplyScalar(U).addScaledVector(n, Y).addScaledVector(c, z).multiplyScalar(sc / 1000); m.copy(a).multiplyScalar(nu).addScaledVector(n, nw).addScaledVector(c, mz); F.b.set([v.x * e + o.x, v.y + o.y, v.z + o.z, m.x * e, m.y, m.z], q * 6); }); return F; }
 // ---------- the person you ride as ----------
 export const RIDERS = {arjun:'r_male10', imran:'r_male07', kiran:'r_male17', ravi:'r_male12', divya:'r_female12'};
 const got = {}; export const loadRider = async who => { await loadAnims(); return got[who] ||= await pack(RIDERS[who]); };
 export class Rider {
   constructor(who) { const p = got[who]; this.sex = /female/.test(RIDERS[who]) ? 'F' : 'M'; this.B = new Bones(p); this.g = new THREE.Group(); const bones = Array.from({length:NB}, () => new THREE.Bone()), sk = this.sk = new THREE.Skeleton(bones, bones.map(() => new M4())); sk.update = () => {}; sk.computeBoneTexture(); this.mat = personMat(p.tex);
     const mk = k => { const o = new THREE.SkinnedMesh(p.geo[k], this.mat); o.bindMode = 'detached'; o.bind(sk, new M4()); o.frustumCulled = false; o.boundingSphere = new THREE.Sphere(new V3(0, 1, 0), 3); o.updateMatrixWorld = function (f) { THREE.Mesh.prototype.updateMatrixWorld.call(this, f); }; return o; }; this.body = mk('0b'); this.head = mk('0h'); this.g.add(this.body, this.head); }
+  /** how far a hand is closed, 0 round a handlebar .. 1 a fist */
+  fist(e, k) { const g = this.body.geometry, F = (g.userData.hand ||= {})[e] ||= grip(g, this.B, e); if (F.k === k) return; F.k = k; const {position:P, normal:N} = g.attributes; F.at.forEach((i, q) => { for (let j = 0; j < 3; j++) { P.array[i * 3 + j] = F.a[q * 6 + j] + (F.b[q * 6 + j] - F.a[q * 6 + j]) * k; N.array[i * 4 + j] = F.a[q * 6 + 3 + j] + (F.b[q * 6 + 3 + j] - F.a[q * 6 + 3 + j]) * k; } }); P.needsUpdate = N.needsUpdate = true; }
   flush() { this.B.write(this.sk.boneMatrices); this.sk.boneTexture.needsUpdate = true; }
-  dispose() { this.g.removeFromParent(); this.sk.dispose(); this.mat.dispose(); }
+  dispose() { this.fist(-1, 0); this.fist(1, 0); this.g.removeFromParent(); this.sk.dispose(); this.mat.dispose(); }
 }
