@@ -3,8 +3,8 @@ import * as THREE from 'three';
 import {pack, b64, unzip, base} from './pack.js';
 import {U} from './core.js';
 const V3 = THREE.Vector3, Q4 = THREE.Quaternion, M4 = THREE.Matrix4, clamp = THREE.MathUtils.clamp;
-export const NB = 23, PEL = 1, HEAD = 6; const PAR = [-1, 0, 1, 2, 3, 4, 5, 5, 7, 8, 9, 5, 11, 12, 13, 2, 15, 16, 17, 2, 19, 20, 21];
-const S0 = 2, S1 = 3, S2 = 4, NECK = 5, ARM = {[-1]:[7, 8, 9, 10], 1:[11, 12, 13, 14]}, LEG = {[-1]:[15, 16, 17, 18], 1:[19, 20, 21, 22]}; // -1 is the left side
+export const NB = 23, PEL = 1, HEAD = 6, ARM = {[-1]:[7, 8, 9, 10], 1:[11, 12, 13, 14]}; const PAR = [-1, 0, 1, 2, 3, 4, 5, 5, 7, 8, 9, 5, 11, 12, 13, 2, 15, 16, 17, 2, 19, 20, 21];
+const S0 = 2, S1 = 3, S2 = 4, NECK = 5, LEG = {[-1]:[15, 16, 17, 18], 1:[19, 20, 21, 22]}; // -1 is the left side
 /** Skin, hair and cloth. aM: roughness, kind (<.25 cloth, .25-.75 skin), open sky, - */
 export const SKIN = {frag:s => s.replace('#include <aomap_fragment>', 'float va=vM.b;reflectedLight.indirectDiffuse*=va*.8+.2*va*va;reflectedLight.indirectSpecular*=va*va;reflectedLight.directDiffuse*=mix(.6,1.,smoothstep(0.,.5,va));\nfloat vn1=saturate(dot(geometryNormal,geometryViewDir)),skn=step(.25,vM.g)*step(vM.g,.75);reflectedLight.indirectDiffuse+=diffuseColor.rgb*vec3(.10,.035,.02)*skn*(1.-vn1);reflectedLight.indirectDiffuse*=1.+(1.-skn)*.35*pow(1.-vn1,3.);')};
 export function personMat(tex) {
@@ -42,15 +42,24 @@ export function sit(B, s) {
   // spine first, then hips and shoulders follow the pelvis and the chest rather than the thin joints between
   for (const b of [S0, S1, S2, NECK, HEAD]) { const p = PAR[b]; B.p[b].copy(T1.copy(B.d[b]).applyQuaternion(B.D[p])).add(B.p[p]); }
   for (const e of [-1, 1]) { const [cl, up, fo, ha] = ARM[e], [th, kn, ft, to] = LEG[e];
-    B.p[cl].copy(T1.copy(B.d[cl]).applyQuaternion(B.D[S2])).add(B.p[NECK]); const H = s.hands?.[e], reach = s.shrug?.[e] ?? .22; B.D[cl].copy(B.D[S2]).multiply(ry(QA, -e * -reach)).multiply(rz(QB, e * -.10)); B.p[up].copy(T1.copy(B.d[up]).applyQuaternion(B.D[cl])).add(B.p[cl]);
+    B.p[cl].copy(T1.copy(B.d[cl]).applyQuaternion(B.D[S2])).add(B.p[NECK]); const W0 = s.swing?.[e], H = W0 ? null : s.hands?.[e], reach = s.shrug?.[e] ?? .22; B.D[cl].copy(B.D[S2]).multiply(ry(QA, -e * -reach)).multiply(rz(QB, e * -.10)); B.p[up].copy(T1.copy(B.d[up]).applyQuaternion(B.D[cl])).add(B.p[cl]);
     if (H) { const W = s.wrist?.[e]; HD.set(e * (W?.[0] ?? -.10), W?.[1] ?? -.34, W?.[2] ?? -.93).normalize(); PN.set(e * (W?.[3] ?? -.12), W?.[4] ?? -.92, W?.[5] ?? .36); PN.addScaledVector(HD, -PN.dot(HD)).normalize(); T2.set(...H).addScaledVector(HD, -.088).addScaledVector(PN, -.030); PL.set(e * (s.elbow?.[0] ?? .62), s.elbow?.[1] ?? -.62, s.elbow?.[2] ?? .25); limb(B, [up, fo, ha], T2, PL, REST.arm[e]); PN.multiplyScalar(e < 0 ? 1 : -1); HP.copy(limb.h).addScaledVector(PN, .9); turn(B.D[fo], B.d[ha], REST.arm[e], limb.d2, HP); turn(B.D[ha], B.d[ha], REST.arm[e], HD, PN); }
+    if (W0) { const [a, b] = W0, l1 = B.d[fo].length(), l2 = B.d[ha].length(); HD.set(e * -.30, -Math.cos(a + b), -Math.sin(a + b)).normalize(); T2.set(e * .20, -Math.cos(a), -Math.sin(a)).normalize().multiplyScalar(l1).addScaledVector(HD, l2).add(B.p[up]); PL.set(e * .45, -.35, 1); PN.set(-e, 0, 0); PN.addScaledVector(HD, -PN.dot(HD)).normalize(); limb(B, [up, fo, ha], T2, PL, REST.arm[e]); PN.multiplyScalar(e < 0 ? 1 : -1); HP.copy(limb.h).addScaledVector(PN, .9); turn(B.D[fo], B.d[ha], REST.arm[e], limb.d2, HP); turn(B.D[ha], B.d[ha], REST.arm[e], HD, PN); }
     B.p[th].copy(T1.copy(T3.copy(B.d[th]).add(B.d[S0])).applyQuaternion(B.D[PEL])).add(B.p[PEL]); const Ff = s.feet?.[e]; if (Ff) { T2.set(...Ff); PL.set(e * (s.knee?.[0] ?? .22), s.knee?.[1] ?? .35, s.knee?.[2] ?? -1); limb(B, [th, kn, ft], T2, PL, REST.leg, .998); euler(B.D[ft], s.toe?.[e]?.[0] ?? -.12, -e * (s.toe?.[e]?.[1] ?? .10), 0); B.D[to].copy(B.D[ft]).multiply(rx(QA, .12)); B.p[to].copy(T1.copy(B.d[to]).applyQuaternion(B.D[ft])).add(B.p[ft]); } }
 }
+// ---------- running ----------
+/** the way of one ankle, measured from the hip: [part of the step, ahead, above the ground, how far the toes point up]. The foot lands at 0 and leaves the ground at .34 */
+const STEP = [[0, .30, .095, .10], [.10, .085, .088, 0], [.20, -.13, .090, -.03], [.28, -.31, .125, -.32], [.34, -.43, .185, -.72], [.43, -.52, .33, -1.22], [.53, -.44, .475, -1.42], [.62, -.21, .50, -1.10], [.71, .07, .42, -.62], [.80, .30, .28, -.18], [.88, .405, .165, .14], [.95, .37, .110, .18]];
+const at = (x, j) => { const n = STEP.length; let i = n - 1; while (i > 0 && STEP[i][0] > x) i--; const q = k => STEP[(k + n) % n], X = k => q(k)[0] + Math.floor(k / n), a = X(i), b = X(i + 1), t = (x - a) / (b - a), p0 = q(i - 1)[j], p1 = q(i)[j], p2 = q(i + 1)[j], p3 = q(i + 2)[j], m1 = (p2 - p0) / (b - X(i - 1)) * (b - a), m2 = (p3 - p1) / (X(i + 2) - a) * (b - a), t2 = t * t, t3 = t2 * t; return (2 * t3 - 3 * t2 + 1) * p1 + (t3 - 2 * t2 + t) * m1 + (3 * t2 - 2 * t3) * p2 + (t3 - t2) * m2; };
+const RUN = {hip:[0, 0, 0], lean:.19, hunch:.10, headUp:.35, knee:[.05, .10, -1], feet:{[-1]:[0, 0, 0], 1:[0, 0, 0]}, toe:{[-1]:[0, .08], 1:[0, .08]}, swing:{[-1]:[0, 0], 1:[0, 0]}, shrug:{[-1]:.1, 1:.1}};
+/** an easy run: ph 0..1 is two steps, 0 the left foot landing */
+export function jog(B, ph) { const w = 2 * Math.PI, s = RUN, c = Math.cos(w * (ph - .95)); s.hip[1] = B.height - .062 + .026 * Math.cos(2 * w * (ph - .43)); s.hip[0] = -.012 * Math.sin(w * (ph - .02)); s.twist = .17 * c; s.look = -.17 * c * .45; s.side = .02 * Math.sin(w * (ph - .17));
+  for (const e of [-1, 1]) { const u = ((ph + (e > 0 ? .5 : 0)) % 1 + 1) % 1, f = s.feet[e], a = s.swing[e]; f[0] = e * .062; f[1] = at(u, 2); f[2] = -at(u, 1); s.toe[e][0] = at(u, 3); const k = Math.cos(w * (u - .95)); a[0] = -.20 - .50 * k; a[1] = 1.55 - .16 * k; } sit(B, s); }
 // ---------- the person you ride as ----------
 export const RIDERS = {arjun:'r_male10', imran:'r_male07', kiran:'r_male17', ravi:'r_male12', divya:'r_female12'};
 const got = {}; export const loadRider = async who => { await loadAnims(); return got[who] ||= await pack(RIDERS[who]); };
 export class Rider {
-  constructor(who) { const p = got[who]; this.B = new Bones(p); this.g = new THREE.Group(); const bones = Array.from({length:NB}, () => new THREE.Bone()), sk = this.sk = new THREE.Skeleton(bones, bones.map(() => new M4())); sk.update = () => {}; sk.computeBoneTexture(); this.mat = personMat(p.tex);
+  constructor(who) { const p = got[who]; this.sex = /female/.test(RIDERS[who]) ? 'F' : 'M'; this.B = new Bones(p); this.g = new THREE.Group(); const bones = Array.from({length:NB}, () => new THREE.Bone()), sk = this.sk = new THREE.Skeleton(bones, bones.map(() => new M4())); sk.update = () => {}; sk.computeBoneTexture(); this.mat = personMat(p.tex);
     const mk = k => { const o = new THREE.SkinnedMesh(p.geo[k], this.mat); o.bindMode = 'detached'; o.bind(sk, new M4()); o.frustumCulled = false; o.boundingSphere = new THREE.Sphere(new V3(0, 1, 0), 3); o.updateMatrixWorld = function (f) { THREE.Mesh.prototype.updateMatrixWorld.call(this, f); }; return o; }; this.body = mk('0b'); this.head = mk('0h'); this.g.add(this.body, this.head); }
   flush() { this.B.write(this.sk.boneMatrices); this.sk.boneTexture.needsUpdate = true; }
   dispose() { this.g.removeFromParent(); this.sk.dispose(); this.mat.dispose(); }

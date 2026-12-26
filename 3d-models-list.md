@@ -1,6 +1,6 @@
 # The original 3D models
 
-Everything here is free to use in a game, with credit. Total: 1.9 GB in 333 files. These are the full-size originals; the game only gets small, shrunk copies.
+Everything here is free to use in a game, with credit. Total: 2.1 GB in 354 files. These are the full-size originals; the game only gets small, shrunk copies.
 
 ## People: Microsoft Rocketbox (MIT licence)
 
@@ -130,3 +130,33 @@ From polyhaven.com, 158 files, 318 MB.
 | old_tyre | old_tyre_1k.gltf, old_tyre_diff_1k.jpg, old_tyre_arm_1k.jpg, old_tyre.bin, old_tyre_nor_gl_1k.jpg | 2.1 MB |
 | metal_trash_can | metal_trash_can_1k.gltf, metal_trash_can_diff_1k.jpg, metal_trash_can_rust_diff_1k.jpg, metal_trash_can_arm_1k.jpg, metal_trash_can_rust_nor_gl_1k.jpg, metal_trash_can_nor_gl_1k.jpg, metal_trash_can.bin, metal_trash_can_rust_arm_1k.jpg | 4.8 MB |
 | modular_chainlink_fence | modular_chainlink_fence_1k.gltf, modular_chainlink_fence.bin, modular_chainlink_fence_posts_nor_gl_1k.jpg, modular_chainlink_fence_wire_arm_1k.jpg, modular_chainlink_fence_wire_nor_gl_1k.jpg, modular_chainlink_fence_wire_diff_1k.jpg, modular_chainlink_fence_posts_arm_1k.jpg, modular_chainlink_fence_posts_diff_1k.jpg | 7.0 MB |
+
+## Potholes, rubbish and rubble: Sketchfab artists (CC BY licence)
+
+Scans of real roads and real heaps, from the public Objaverse archive on huggingface.co, 19 files, 153 MB.
+
+| Kind | Model | Made by | File | Size |
+|---|---|---|---|---|
+| Potholes | [Asphalt Puddle](https://sketchfab.com/3d-models/none-742ad64dfa7e45909d2e67b1ad35cd74) | vernonsal | 742ad64dfa7e45909d2e67b1ad35cd74.glb | 4.4 MB |
+| Potholes | [Broken Asphalt](https://sketchfab.com/3d-models/none-a44df945620e41b29ba3a731d75c9079) | burindunsmor | a44df945620e41b29ba3a731d75c9079.glb | 18.1 MB |
+| Potholes | [Pothole with Manhole Cover](https://sketchfab.com/3d-models/none-00c94797620c4ede858aa45e97179c03) | Chris Mcardle | 00c94797620c4ede858aa45e97179c03.glb | 67.7 MB |
+| Potholes | [Damaged Concrete Patch](https://sketchfab.com/3d-models/none-72998577c552401fabdbd111d66fb9c3) | CrazyScans | 72998577c552401fabdbd111d66fb9c3.glb | 3.3 MB |
+| Potholes | [Old Concrete Street](https://sketchfab.com/3d-models/none-6b77ca7dfce54eca91d3acf26682738d) | CL4PTRAP | 6b77ca7dfce54eca91d3acf26682738d.glb | 3.3 MB |
+| Rubbish | [Trash / Garbage 002 3D Scan](https://sketchfab.com/3d-models/none-bf25a01bf66b4e2bbf2772397a67c588) | Alben Tan | bf25a01bf66b4e2bbf2772397a67c588.glb | 2.8 MB |
+| Rubbish | [Trash bags scan](https://sketchfab.com/3d-models/none-47f19fd492fc4707bf3222c697dcbaca) | daftvid | 47f19fd492fc4707bf3222c697dcbaca.glb | 3.8 MB |
+| Rubbish | [Trash Pile](https://sketchfab.com/3d-models/none-16a675e4dda24560b4006d9439d1c2da) | Digital Aquarium / IntARMedia | 16a675e4dda24560b4006d9439d1c2da.glb | 8.6 MB |
+| Rubbish | [Cut branches and leaves heap](https://sketchfab.com/3d-models/none-31a023461b2f4b1fb912b25e86acb586) | matousekfoto | 31a023461b2f4b1fb912b25e86acb586.glb | 16.2 MB |
+| Rubbish | [A Pile Of Concrete Debris - 3D Scan](https://sketchfab.com/3d-models/none-194bec2429da4b74b3926ac981616da8) | Alben Tan | 194bec2429da4b74b3926ac981616da8.glb | 5.6 MB |
+| Rubbish | [Red Brick Pile Rubble Debris](https://sketchfab.com/3d-models/none-a61ea99ff8da40c8998741afb8a57a84) | 3DWALKABOUT | a61ea99ff8da40c8998741afb8a57a84.glb | 1.2 MB |
+| Rubbish | [Pile of construction waste (3D SCAN; 8K; PBR)](https://sketchfab.com/3d-models/none-dd40f5b267f84146ad7ec912cf12fbe8) | MrUnity | dd40f5b267f84146ad7ec912cf12fbe8.glb | 3.4 MB |
+| Rubbish | [A pile of sand](https://sketchfab.com/3d-models/none-107f6a1f6aa74449bcd32ef136311d86) | 3dhdscan | 107f6a1f6aa74449bcd32ef136311d86.glb | 3.0 MB |
+| Rubbish | [Sack_v1_clear](https://sketchfab.com/3d-models/none-2f51228340994ba782a623005030c70d) | TheDrone | 2f51228340994ba782a623005030c70d.glb | 4.9 MB |
+| Rubbish | [I pull broken with leaves photogrammetry](https://sketchfab.com/3d-models/none-dc4793c35d7341fd804e7ea18e0f2212) | vicente betoret ferrero | dc4793c35d7341fd804e7ea18e0f2212.glb | 2.1 MB |
+| Rubbish | [blue garbage bag 2](https://sketchfab.com/3d-models/none-c9a4dc6c818c4162a4d7391f9d5d6de5) | vicente betoret ferrero | c9a4dc6c818c4162a4d7391f9d5d6de5.glb | 0.8 MB |
+| Rubbish | [Crumbled Paper](https://sketchfab.com/3d-models/none-c1a4b48d49dd402eb5731c93f130ce23) | janexx | c1a4b48d49dd402eb5731c93f130ce23.glb | 2.3 MB |
+| Rubbish | [Plastic Bottle](https://sketchfab.com/3d-models/none-daa6ea3a66c3418e80b025c015626642) | Shanice de Jong | daa6ea3a66c3418e80b025c015626642.glb | 0.2 MB |
+| Rubbish | [Package Low](https://sketchfab.com/3d-models/none-fb44add4533149ab9dc559ec34d1b96c) | Bowen154 | fb44add4533149ab9dc559ec34d1b96c.glb | 1.5 MB |
+
+## More potholes: ambientCG (CC0, no credit needed)
+
+From ambientcg.com, 2 files, 26 MB: AsphaltDamageSet001_2K-JPG.zip and AsphaltDamageSet002_2K-JPG.zip.

@@ -18,5 +18,7 @@ export class Guide {
     return this.path = {P, len, turns, at, k:0, tx, tz}; }
   /** where you are on it: {left: metres to go, turn: {in, t, n} or null, off: metres away from it} */
   follow(x, z) { const p = this.path; if (!p) return null; let m = 1e9, s = 0, k = p.k; for (let i = Math.max(1, p.k - 6); i < Math.min(p.P.length, p.k + 26); i++) { const a = p.P[i - 1], b = p.P[i], dx = b[0] - a[0], dz = b[1] - a[1], l = b[2] - a[2] || 1, t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / (l * l))), d = H(x - a[0] - dx * t, z - a[1] - dz * t); if (d < m) { m = d; s = a[2] + t * l; k = i; } } p.k = k; p.s = s; const T = p.turns.find(q => q.s > s - 2); return {left:p.len - s, off:m, turn:T ? {in:Math.max(0, T.s - s), t:T.t, n:T.n} : null}; }
+  /** does it lead back the way you came from? yaw: the way you face */
+  behind(yaw) { const p = this.path; if (!p || p.len - p.s < 3) return false; const a = p.at(p.s), b = p.at(Math.min(p.len, p.s + 9)), dx = b[0] - a[0], dz = b[1] - a[1]; return (dx * Math.sin(yaw) + dz * Math.cos(yaw)) / (H(dx, dz) || 1) > .6; }
   clear() { this.path = null; }
 }

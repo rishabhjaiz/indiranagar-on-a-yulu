@@ -1,4 +1,6 @@
 // Everything anybody says out loud. The recordings in assets/voice.json are made from this list by tools/voices.mjs: run it again after a change here.
+/** You hear people only when you are close to them: a talk starts within `near` metres and has faded away at `gone` */
+export const EAR = {near:10, gone:13};
 /** What an autowala calls out in traffic, in Kannada: [the words, what they mean]. go: on his way at you, hit: after a knock, miss: you got out of his way */
 export const AUTO = {
   go:[
@@ -13,6 +15,8 @@ export const AUTO = {
     ['ತಪ್ಪಿಸ್ಕೊಂಡ್ರಾ? ಸೂಪರ್ ಬಾಸ್!', 'You got away? Super, boss!'],
     ['ಪರ್ವಾಗಿಲ್ಲ, ಚೆನ್ನಾಗ್ ಓಡಿಸ್ತೀರಾ!', 'Not bad. You ride well!']]
 };
+/** Lines of the talks below that also work alone: whoever rides past quickly catches just one of them */
+export const ALONE = new Set(['So basically, we’re Yulu, but for dogs.', 'I signed it.', 'We pivoted to AI last night.', 'Honestly, the coffee had better margins.', 'My co-founder quit.', 'He wants to follow his passion. Consulting.', 'Eleven days. Twelve, if nobody eats lunch.', 'Steamed carb infrastructure. With agents.', 'Boss, take my money.', 'The VC loved it. He said he’ll circle back.', 'That’s a no in a nice jacket.', 'We are default alive. Emotionally.', 'We just leave things outside your house.', 'So what’s your moat?', 'Our office is behind Silk Board. Nobody can reach us.', 'I’m not unemployed. I’m pre-seed.', 'Bro, it’s Airbnb for parking.', 'In Indiranagar? Take all my money.', 'I asked the AI to read it.', 'I left Google for this.', 'We use AI agents for everything.', 'I’m skipping dinner today.', 'Our app tells you when to drink water.', 'My therapist told me to stop pitching to her.', 'She’s in for five percent.', 'The back door. Rent is due.', 'We just closed a round.', 'The investor loves our team.', 'Exactly. Zero conflicts.', 'He asked for a salary.', 'Worse. My angel investor.', 'We’re building for Bharat.', 'I wake up at five every day.', 'We’re standing on a footpath.', 'We found product-market fit.', 'Russell Market. We sell onions now.', 'Our valuation is forty crores.', 'Vibes. And one spreadsheet.', 'What’s your north star metric?', 'How often I say north star metric.', 'We raised two crores.', 'For the deposit on a flat here.', 'We’re AI first.', 'Our burn rate is mostly coffee.', 'Our churn is zero.', 'The rent keeps us hungry.', 'The demo crashed.', 'That it’s a privacy feature.', 'The dog got three job offers.', 'Our app finds you an auto in one minute.', 'Stealth mode is going really well.', 'Nobody has heard of us.', 'We have a WhatsApp group.', 'My mother has muted it.']);
 /** Startup talk. Each line is [who, the words, how they are written for the voice if it would misread them]. a and r are two men, t is a woman: a talk goes to people who have those voices, and one with a single voice to somebody on the phone.
  *  k is the driver of a parked auto: [k, the words in Kannada, what they mean]. */
 export const TALKS = [

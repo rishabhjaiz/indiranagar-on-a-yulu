@@ -1,10 +1,12 @@
 // People you can hear: founders talking shop on every street, autowalas waiting for a passenger, and the one who has just run into you.
 import {H, rng} from './map.js';
 import {TS} from './ground.js';
-import {AUTO, TALKS} from './lines.js';
+import {AUTO, TALKS, ALONE, EAR} from './lines.js';
 const PI = Math.PI, mix = (L, r = Math.random) => { for (let i = L.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [L[i], L[j]] = [L[j], L[i]]; } return L; };
 /** every talk with its number, whose voices it needs and about how many seconds it takes */
 const TALK = TALKS.map((L, i) => ({L, i, who:[...new Set(L.map(q => q[0]))].join(''), sec:L.reduce((s, q) => s + 1.1 + q[1].length * .055, 0)}));
+/** single lines out of those talks, for when you are past in two seconds */
+export const SNAP = TALK.flatMap(k => k.L.length < 2 ? [] : k.L.flatMap((q, j) => ALONE.has(q[1]) ? [{L:[q], i:k.i, j0:j, who:q[0], sec:.8 + q[1].length * .055, of:k}] : []));
 
 /** Where they are: {x, z, who: their voices, at: [{x, z, yaw, t: which person}]}. Two rings of three and one on the phone by each of the two VC offices; then two, three or one on the phone outside the well-known places and all along the streets; then the drivers of parked autos */
 export function gather(S, D, pl, solid, things) {
@@ -27,26 +29,27 @@ export function gather(S, D, pl, solid, things) {
 
 export class Chat {
   /** say(id, pace, words, who, spoken) starts a line, show(kannada, english) puts the words on the screen */
-  constructor(groups, {folk, say, show}) { Object.assign(this, {groups, folk, say, show, talks:TALK}); this.cur = null; this.h = null; this.wait = 0; this.foul = null; this.hush = 10; this.kt = -20; this.deck = {}; this.prev = {}; this.t = 0; }
+  constructor(groups, {folk, say, show}) { Object.assign(this, {groups, folk, say, show, talks:TALK}); this.cur = null; this.h = null; this.wait = 0; this.foul = this.due = null; this.hush = 10; this.kt = -20; this.deck = {}; this.prev = {}; this.t = 0; }
   line(k) { let d = this.deck[k]; if (!d?.length) { d = this.deck[k] = mix(AUTO[k].map((_, i) => i)); if (d.length > 1 && d.at(-1) === this.prev[k]) d.unshift(d.pop()); } return this.prev[k] = d.pop(); }
-  /** An autowala calls out. After a knock he always does; on the way he does so now and then, and never into somebody else's talk. at() tells where the voice comes from while it lasts */
-  shout(k, at, seed = 0) { if (k !== 'hit' && (this.hush > 0 || this.h || this.cur?.k)) return; this.foul?.h.stop(); const i = this.line(k), [kn, en] = AUTO[k][i], h = this.say(k + i, .94 + (seed % 7) * .022, kn, 'k'); this.foul = {h, at}; this.hush = 25; this.show(kn, en); }
+  /** An autowala calls out. After a knock he always does; on the way he does so now and then, and never into somebody else's talk; if he is still far away, not before he is close. at() tells where the voice comes from while it lasts */
+  shout(k, at, seed = 0) { if (k !== 'hit') { if (this.hush <= 0) this.due = {k, at, seed, t:k === 'go' ? 7 : 1.5}; return; } this.call(k, at, seed); }
+  call(k, at, seed) { this.due = null; this.foul?.h.stop(); const i = this.line(k), [kn, en] = AUTO[k][i], h = this.say(k + i, .94 + (seed % 7) * .022, kn, 'k'); this.foul = {h, at}; this.hush = 25; this.show(kn, en); }
   /** is there somebody to listen to? A driver says one thing, and then all of them leave you alone for a while */
   here(g) { return g.who !== 'k' ? !!g.men[0] : this.t - this.kt > 45 && this.t - (g.t ?? -999) > 180; }
-  /** what a group talks about next: something its voices can say that you have not heard for the longest time. On the way past, it must be over within the T seconds you are near, and nothing you have just heard: saying nothing is better than half a talk */
-  pick(g, T) { let b = null, m = 1e9; for (const k of TALK) { if (g.who.length < 2 || k.who.length < 2 ? k.who !== g.who : [...k.who].some(v => !g.who.includes(v))) continue; const s = k.t ??= -300 - Math.random() * 99; if (s < m && (T > 60 || (k.sec < T && this.t - s > 240))) { m = s; b = k; } } if (b) b.t = this.t; return b; }
+  /** what a group talks about next: something its voices can say that you have not heard for the longest time. On the way past, it must be over within the T seconds you are near, if need be a single line, and nothing you have just heard: saying nothing is better than half a talk */
+  pick(g, T) { let b = null, m = 1e9; for (const k of T > 60 ? TALK : [...TALK, ...SNAP]) { if (k.of ? g.who.length < 2 || !g.who.includes(k.who) : g.who.length < 2 || k.who.length < 2 ? k.who !== g.who : [...k.who].some(v => !g.who.includes(v))) continue; const s = k.t ??= -300 - Math.random() * 99; if (s < m && (T > 60 || (k.sec < T && this.t - s > 240))) { m = s; b = k; } } if (b) { b.t = this.t; if (b.of) b.of.t = this.t; else for (const k of SNAP) if (k.of === b) k.t = this.t; } return b; }
   update(dt, you, yaw) {
-    // the faster you ride, the further a voice carries, so that there is time for what they say
-    this.t += dt; this.hush -= dt; const far = 1 + you.v * .07, where = (x, z) => [H(x - you.x, z - you.z) / far, Math.sin(Math.atan2(x - you.x, z - you.z) - yaw)], ahead = g => (g.x - you.x) * you.fx + (g.z - you.z) * you.fz, F = this.foul, c = this.cur;
-    if (F) { const [d, pan] = where(...F.at()); F.h.place(Math.min(d, 20), pan, 1.25); if (!F.h.on) { this.foul = null; if (this.h?.on && this.seen) this.show(...this.now); else this.show(); } }
+    // a voice carries ten metres, a little further ahead of you when you are quick, so that there is time for a whole sentence
+    this.t += dt; this.hush -= dt; const reach = EAR.near + Math.min(4, you.v * .36), where = (x, z) => [H(x - you.x, z - you.z), Math.sin(Math.atan2(x - you.x, z - you.z) - yaw)], ahead = g => (g.x - you.x) * you.fx + (g.z - you.z) * you.fz, c = this.cur, W = this.due; if (W) { if (this.h || c?.k || (W.t -= dt) < 0) this.due = null; else if (where(...W.at())[0] < EAR.near) this.call(W.k, W.at, W.seed); } const F = this.foul;
+    if (F) { const [d, pan] = where(...F.at()); F.h.place(d * .75, pan, 1.25); if (!F.h.on) { this.foul = null; if (this.h?.on && this.seen) this.show(...this.now); else this.show(); } }
     // the nearest people that you have not passed yet, but whoever is talking may finish
-    let g = null, gd = 30; if (c && (this.h || c.j) && this.here(c) && where(c.x, c.z)[0] < 30) g = c; else for (const q of this.groups) { const d = H(q.x - you.x, q.z - you.z) / far - (q === c ? 3 : 0); if (d < gd && this.here(q) && !(you.v > 2 && ahead(q) < -4)) { gd = d; g = q; } }
+    let g = null, gd = reach + 1; if (c && (this.h || c.j) && this.here(c) && where(c.x, c.z)[0] < EAR.gone) g = c; else for (const q of this.groups) { const d = H(q.x - you.x, q.z - you.z) - (q === c ? 1.5 : 0); if (d < gd && this.here(q) && !(you.v > 2 && ahead(q) < -4)) { gd = d; g = q; } }
     if (g !== c) { this.h?.stop(); this.h = null; if (c) { c.j = 0; c.k = null; this.rest(c); if (!this.foul) this.show(); } this.cur = g; this.wait = .15; } if (!g) return; const [d, pan] = where(g.x, g.z);
-    if (this.h) { this.h.place(d, pan, this.foul ? .4 : 1.05); const near = d < 21; if (near !== this.seen && !this.foul) { this.seen = near; near ? this.show(...this.now) : this.show(); } if (!this.h.on && this.h.cut) { this.h = null; this.wait = .6; } else if (!this.h.on) { this.h = null; g.j++; this.wait = .28; if (g.j >= g.k.L.length) { g.j = 0; g.k = null; g.t = this.t; if (g.who === 'k') this.kt = this.t; this.wait = 1.7; if (!this.foul) this.show(); this.rest(g); } } }
-    else if (this.seen && d > 21 && !F) { this.seen = false; this.show(); } else if (!F && d < 22 && (this.wait -= dt) < 0) { const f = ahead(g); g.k ||= this.pick(g, you.v < 2 ? 99 : (f + 26 * far) / you.v); if (!g.k) { this.wait = .5; return; } const j = g.j ||= 0, [v, w, x] = g.k.L[j], k = v === 'k'; this.h = this.say('t' + g.k.i + '_' + j, 1, w, v, k ? w : x);
-      this.h.place(you.v > 2 && f > 5 ? d * .45 : d, pan, this.foul ? .4 : 1.05); /* a device's own voice stays as loud as it starts, and you are about to come closer */ this.now = k ? [w, x] : ['', `“${w}”`]; this.seen = d < 21; if (!this.foul && this.seen) this.show(...this.now); if (g.who.length > 1) g.men.forEach((p, i) => p && this.pose(p, g.who[i] === v ? 'talk' : 'idle')); } }
+    if (this.h) { this.h.place(d, pan, this.foul ? .4 : 1.05); const near = d < EAR.gone - .5; if (near !== this.seen && !this.foul) { this.seen = near; near ? this.show(...this.now) : this.show(); } if (!this.h.on && this.h.cut) { this.h = null; this.wait = .6; } else if (!this.h.on) { this.h = null; g.j++; this.wait = .28; if (g.j >= g.k.L.length) { g.j = 0; g.k = null; g.t = this.t; if (g.who === 'k') this.kt = this.t; this.wait = 1.7; if (!this.foul) this.show(); this.rest(g); } } }
+    else if (this.seen && d > EAR.near + 1 && !F) { this.seen = false; this.show(); } else if (!F && d < (you.v > 2 && ahead(g) > 0 ? reach : EAR.near) && (this.wait -= dt) < 0) { const f = ahead(g); g.k ||= this.pick(g, you.v < 2 ? 99 : (f + EAR.gone) / you.v); if (!g.k) { this.wait = .5; return; } const j = g.j ||= 0, [v, w, x] = g.k.L[j], k = v === 'k'; this.h = this.say('t' + g.k.i + '_' + ((g.k.j0 | 0) + j), 1, w, v, k ? w : x);
+      this.h.place(you.v > 2 && f > 4 ? d * .4 : d, pan, this.foul ? .4 : 1.05); /* a device's own voice stays as loud as it starts, and you are about to come closer */ this.now = k ? [w, x] : ['', `“${w}”`]; this.seen = true; if (!this.foul && this.seen) this.show(...this.now); if (g.who.length > 1) g.men.forEach((p, i) => p && this.pose(p, g.who[i] === v ? 'talk' : 'idle')); } }
   pose(p, m) { if (p.mode !== m) this.folk.set(p, m); }
   /** nobody listens: one of them goes on talking, without a sound */
   rest(g) { if (g.who.length > 1) g.men.forEach((p, i) => p && this.pose(p, i ? 'idle' : 'talk')); }
-  quiet() { this.h?.stop(); this.foul?.h.stop(); if (this.cur) { this.cur.j = 0; this.cur.k = null; } this.h = this.foul = this.cur = null; this.show(); }
+  quiet() { this.due = null; this.h?.stop(); this.foul?.h.stop(); if (this.cur) { this.cur.j = 0; this.cur.k = null; } this.h = this.foul = this.cur = null; this.show(); }
 }
